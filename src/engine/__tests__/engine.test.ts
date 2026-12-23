@@ -31,6 +31,11 @@ test('Deck has 188 cards (140 character + 48 action/wild, balanced across 6 colo
     assert.equal(CARD_DEFS.filter((c) => c.color === color && c.type === 'skip').length, 2);
     assert.equal(CARD_DEFS.filter((c) => c.color === color && c.type === 'reverse').length, 2);
   }
+  // Every single one of the 140 character cards has exactly 5 unique counters
+  for (const c of CARD_DEFS.filter((x) => x.type === 'character')) {
+    assert.equal(c.counteredBy.length, 5, `Card #${c.id} (${c.name}) expected 5 counters`);
+    assert.equal(new Set(c.counteredBy).size, 5, `Card #${c.id} (${c.name}) has duplicate counter`);
+  }
 });
 
 test('Counter matching is one-way and works across colors', () => {

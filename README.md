@@ -31,4 +31,4 @@ npm run test:engine
 
 - All **6 suit colors** are balanced with **2 × Draw +2**, **2 × Skip**, and **2 × Reverse** each, plus **6 Wild** and **6 Wild +4** cards (**188 total**).
 - The 4 Orange Skip/Reverse cards from `../New-Cards/` (`163.png`–`166.png`) were imported as IDs **185–188** to avoid filename collisions with existing `Cards/163.png`–`166.png`.
-- Card **#64 (`HAUNTED HOUSE`)** has its 5th `"COUNTERED BY"` circle left blank on the PNG (`cards.json` stores the 4 visible counters).
+- All **140 character cards** have all **5 `"COUNTERED BY"`** icons verified (`700/700` counter relationships mapped).
