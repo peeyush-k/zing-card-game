@@ -208,4 +208,34 @@ test('30s turn timeout auto-draws or auto-passes cleanly', () => {
   assert.equal(r.state.drawnCardUid, null);
 });
 
+test('Play Until Last continues until 2nd-last player empties hand', () => {
+  let g = createGame(
+    [
+      { id: 'p1', name: 'A', avatar: '😎', isBot: false },
+      { id: 'p2', name: 'B', avatar: '🦊', isBot: false },
+      { id: 'p3', name: 'C', avatar: '🐱', isBot: false },
+    ],
+    { playUntilLast: true, stacking: false }
+  );
+  g.discardPile = [{ uid: 'top', cardId: 1 }]; // orange
+  g.activeColor = 'orange';
+  g.players[0].hand = [{ uid: 'a1', cardId: 2 }]; // orange (will finish #1)
+  g.players[1].hand = [{ uid: 'b1', cardId: 3 }]; // orange (will finish #2)
+  g.players[2].hand = [{ uid: 'c1', cardId: 4 }, { uid: 'c2', cardId: 5 }]; // left last
+
+  // P1 empties hand -> game continues!
+  let r = playCard(g, 'p1', 'a1');
+  assert.ok(r.ok);
+  assert.equal(r.state.phase, 'playing');
+  assert.deepEqual(r.state.finishedOrder, ['p1']);
+  assert.equal(r.state.currentPlayerIndex, 1);
+
+  // P2 empties hand -> only P3 left -> game ends!
+  r = playCard(r.state, 'p2', 'b1');
+  assert.ok(r.ok);
+  assert.equal(r.state.phase, 'finished');
+  assert.equal(r.state.winnerId, 'p1');
+  assert.deepEqual(r.state.finishedOrder, ['p1', 'p2']);
+});
+
 console.log('All engine tests passed!');

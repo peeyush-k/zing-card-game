@@ -33,6 +33,7 @@ export interface GameOptions {
   startingHandSize: number;
   botDelayMs: number;
   turnTimerSec: number; // 0 = off, default 30
+  playUntilLast: boolean; // true = keep playing until 2nd-last player empties hand
 }
 
 export interface PlayerState {
@@ -83,6 +84,7 @@ export interface GameState {
   pendingDrawType: 'draw2' | 'wild_draw4' | null;
   drawnCardUid: string | null; // card drawn this turn (can only play this or pass)
   winnerId: string | null;
+  finishedOrder: string[];
   turnNumber: number;
   turnStartedAt: number;
   lastPlay: {
@@ -116,6 +118,7 @@ export interface ClientGameView {
   pendingDrawType: 'draw2' | 'wild_draw4' | null;
   drawnCardUid: string | null;
   winnerId: string | null;
+  finishedOrder: string[];
   turnNumber: number;
   turnEndsAt: number | null;
   serverNow: number;

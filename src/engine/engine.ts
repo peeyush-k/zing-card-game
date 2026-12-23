@@ -21,6 +21,7 @@ export const DEFAULT_OPTIONS: GameOptions = {
   startingHandSize: 7,
   botDelayMs: 1800,
   turnTimerSec: 30,
+  playUntilLast: false,
 };
 
 export interface PlayerSeed {
@@ -110,6 +111,7 @@ export function createGame(
     startingHandSize: options.startingHandSize ?? DEFAULT_OPTIONS.startingHandSize,
     botDelayMs: options.botDelayMs ?? DEFAULT_OPTIONS.botDelayMs,
     turnTimerSec: options.turnTimerSec ?? DEFAULT_OPTIONS.turnTimerSec,
+    playUntilLast: options.playUntilLast ?? DEFAULT_OPTIONS.playUntilLast,
   };
 
   const deck = buildFreshDeck();
@@ -155,6 +157,7 @@ export function createGame(
     pendingDrawType: null,
     drawnCardUid: null,
     winnerId: null,
+    finishedOrder: [],
     turnNumber: 1,
     turnStartedAt: Date.now(),
     lastPlay: null,
@@ -180,6 +183,7 @@ function cloneState(state: GameState): GameState {
     players: state.players.map((p) => ({ ...p, hand: [...p.hand] })),
     drawPile: [...state.drawPile],
     discardPile: [...state.discardPile],
+    finishedOrder: [...state.finishedOrder],
     lastPlay: state.lastPlay ? { ...state.lastPlay } : null,
     log: [...state.log],
   };
@@ -274,22 +278,48 @@ export function playCard(
     targetName: reason === 'counter' || reason === 'same_name' ? topDef.name : undefined,
   };
 
-  // Win check!
-  if (player.hand.length === 0) {
-    state.phase = 'finished';
-    state.winnerId = player.id;
+  // Check if player just emptied their hand!
+  const playerFinishedThisMove = player.hand.length === 0;
+  if (playerFinishedThisMove) {
+    player.zingCalled = false;
+    player.zingVulnerable = false;
+    if (!state.finishedOrder.includes(player.id)) {
+      state.finishedOrder.push(player.id);
+    }
+    const activeRemaining = state.players.filter((p) => p.hand.length > 0).length;
+    const endNow = !state.options.playUntilLast || activeRemaining <= 1;
+
+    if (endNow) {
+      state.phase = 'finished';
+      state.winnerId = state.finishedOrder[0];
+      const place = state.finishedOrder.indexOf(player.id) + 1;
+      addLog(state, {
+        actorId: player.id,
+        actorName: player.name,
+        text:
+          state.options.playUntilLast && place > 1
+            ? `finished #${place}! Round over.`
+            : `played ${cardDef.name} and WON the game!`,
+        kind: 'win',
+        cardId: cardDef.id,
+        color: newColor,
+      });
+      return { ok: true, state };
+    }
+
+    const place = state.finishedOrder.indexOf(player.id) + 1;
     addLog(state, {
       actorId: player.id,
       actorName: player.name,
-      text: `played ${cardDef.name} and WON the game!`,
+      text: `emptied their hand and took #${place} place! Game continues!`,
       kind: 'win',
       cardId: cardDef.id,
       color: newColor,
     });
-    return { ok: true, state };
   }
 
   // Log message & apply action effects
+  const activeCountNow = state.players.filter((p) => p.hand.length > 0).length;
   let steps = 1;
   if (cardDef.type === 'draw2') {
     if (state.options.stacking) {
@@ -369,8 +399,8 @@ export function playCard(
     });
   } else if (cardDef.type === 'reverse') {
     state.direction = state.direction === 1 ? -1 : 1;
-    if (state.players.length === 2) {
-      steps = 2; // In 2-player UNO, Reverse acts like Skip
+    if (activeCountNow === 2 && !playerFinishedThisMove) {
+      steps = 2; // In 2-active-player UNO, Reverse acts like Skip
       addLog(state, {
         actorId: player.id,
         actorName: player.name,
@@ -389,7 +419,7 @@ export function playCard(
         color: newColor,
       });
     }
-  } else {
+  } else if (!playerFinishedThisMove) {
     if (reason === 'counter') {
       addLog(state, {
         actorId: player.id,
@@ -670,6 +700,7 @@ export function toClientView(state: GameState, viewerId: string): ClientGameView
     pendingDrawType: state.pendingDrawType,
     drawnCardUid: state.drawnCardUid,
     winnerId: state.winnerId,
+    finishedOrder: state.finishedOrder,
     turnNumber: state.turnNumber,
     turnEndsAt,
     serverNow: now,

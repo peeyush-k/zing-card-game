@@ -351,6 +351,7 @@ wss.on('connection', (ws) => {
           startingHandSize: msg.options?.startingHandSize ?? DEFAULT_OPTIONS.startingHandSize,
           botDelayMs: clampBotDelay(msg.options?.botDelayMs ?? DEFAULT_OPTIONS.botDelayMs),
           turnTimerSec: msg.options?.turnTimerSec ?? DEFAULT_OPTIONS.turnTimerSec,
+          playUntilLast: msg.options?.playUntilLast ?? DEFAULT_OPTIONS.playUntilLast,
         },
         maxPlayers: 4,
         members: [
@@ -461,6 +462,7 @@ wss.on('connection', (ws) => {
         startingHandSize: msg.options.startingHandSize ?? room.options.startingHandSize,
         botDelayMs: clampBotDelay(msg.options.botDelayMs ?? room.options.botDelayMs),
         turnTimerSec: msg.options.turnTimerSec ?? room.options.turnTimerSec,
+        playUntilLast: msg.options.playUntilLast ?? room.options.playUntilLast,
       };
       if (typeof msg.maxPlayers === 'number') {
         room.maxPlayers = Math.max(2, Math.min(6, Math.round(msg.maxPlayers)));

@@ -253,14 +253,18 @@ export function GameBoard({
   const meIndex = view.players.findIndex((p) => p.id === view.myId);
   const me = view.players[meIndex] ?? view.players[0];
   const isMyTurn = view.phase === 'playing' && view.players[view.currentPlayerIndex]?.id === view.myId;
-  const nextTurnPlayerId =
-    view.phase === 'playing'
-      ? view.players[
-          (((view.currentPlayerIndex + view.direction) % view.players.length) +
-            view.players.length) %
-            view.players.length
-        ]?.id
-      : null;
+  const finishedOrder = view.finishedOrder ?? [];
+  const nextTurnPlayerId = useMemo(() => {
+    if (view.phase !== 'playing') return null;
+    const n = view.players.length;
+    let idx = view.currentPlayerIndex;
+    for (let i = 0; i < n; i++) {
+      idx = (((idx + view.direction) % n) + n) % n;
+      if (view.players[idx].cardCount > 0) return view.players[idx].id;
+    }
+    return null;
+  }, [view.phase, view.players, view.currentPlayerIndex, view.direction]);
+  const myRank = finishedOrder.indexOf(view.myId) + 1;
   const activeColorMeta = COLOR_META[view.activeColor];
   const topDef = getCardDef(view.topCard.cardId);
 
@@ -434,6 +438,14 @@ export function GameBoard({
       }
     } else if (latest.kind === 'win') {
       sound.win();
+      if (view.phase === 'playing') {
+        const place = finishedOrder.length;
+        setCallout({
+          key: latest.id,
+          text: `${place === 1 ? '🥇' : place === 2 ? '🥈' : place === 3 ? '🥉' : '🏁'} #${place} ${latest.actorName.toUpperCase()}!`,
+          color: '#f9c846',
+        });
+      }
     } else if (latest.kind === 'play') {
       sound.playCard();
     }
@@ -620,8 +632,10 @@ export function GameBoard({
 
   const renderOpponentCard = (opp: (typeof opponents)[number]) => {
     const seatIdx = view.players.findIndex((p) => p.id === opp.id);
-    const isOppTurn = view.phase === 'playing' && seatIdx === view.currentPlayerIndex;
-    const isNext = view.phase === 'playing' && opp.id === nextTurnPlayerId && !isOppTurn;
+    const finishRank = finishedOrder.indexOf(opp.id) + 1;
+    const isFinished = finishRank > 0;
+    const isOppTurn = view.phase === 'playing' && seatIdx === view.currentPlayerIndex && !isFinished;
+    const isNext = view.phase === 'playing' && opp.id === nextTurnPlayerId && !isOppTurn && !isFinished;
     return (
       <div
         key={opp.id}
@@ -629,7 +643,9 @@ export function GameBoard({
           playerRefs.current[opp.id] = el;
         }}
         className={`relative flex flex-col items-center rounded-2xl px-3 py-2.5 border transition-all duration-300 w-full ${
-          isOppTurn
+          isFinished
+            ? 'bg-[#1f0a26]/70 border-[#f9c846]/50 opacity-85'
+            : isOppTurn
             ? 'bg-[#3d1249]/95 border-[#f9c846] shadow-[0_0_26px_rgba(249,200,70,0.45)] scale-[1.04]'
             : isNext
               ? 'bg-[#2a0e36]/85 border-[#6BB8E4]/55'
@@ -648,6 +664,11 @@ export function GameBoard({
           {seatIdx + 1}
         </span>
 
+        {isFinished && (
+          <span className="absolute -top-2 right-2 px-1.5 py-0.5 rounded-full bg-[#f9c846] text-[#1b0822] text-[8px] font-extrabold tracking-wider uppercase shadow">
+            #{finishRank}
+          </span>
+        )}
         {isNext && (
           <span className="absolute -top-2 right-2 px-1.5 py-0.5 rounded-full bg-[#3682AD] text-white text-[8px] font-extrabold tracking-wider uppercase shadow">
             Next
@@ -682,7 +703,9 @@ export function GameBoard({
               )}
             </div>
             <div className="text-[11px] text-[#fdf6e7]/65 font-semibold">
-              {opp.cardCount} {opp.cardCount === 1 ? 'card' : 'cards'}
+              {isFinished
+                ? `${finishRank === 1 ? '🥇' : finishRank === 2 ? '🥈' : finishRank === 3 ? '🥉' : '🏁'} #${finishRank} Done!`
+                : `${opp.cardCount} ${opp.cardCount === 1 ? 'card' : 'cards'}`}
             </div>
           </div>
         </div>
@@ -921,8 +944,10 @@ export function GameBoard({
             <div className="shrink-0 flex items-stretch gap-2 overflow-x-auto pb-1 no-scrollbar">
               {opponents.map((opp) => {
                 const seatIdx = view.players.findIndex((p) => p.id === opp.id);
-                const isOppTurn = view.phase === 'playing' && seatIdx === view.currentPlayerIndex;
-                const isNext = view.phase === 'playing' && opp.id === nextTurnPlayerId && !isOppTurn;
+                const finishRank = finishedOrder.indexOf(opp.id) + 1;
+                const isFinished = finishRank > 0;
+                const isOppTurn = view.phase === 'playing' && seatIdx === view.currentPlayerIndex && !isFinished;
+                const isNext = view.phase === 'playing' && opp.id === nextTurnPlayerId && !isOppTurn && !isFinished;
                 return (
                   <div
                     key={opp.id}
@@ -930,7 +955,9 @@ export function GameBoard({
                       playerRefs.current[opp.id] = el;
                     }}
                     className={`relative shrink-0 flex flex-col justify-between rounded-2xl px-2.5 py-1.5 border min-w-[104px] transition-all ${
-                      isOppTurn
+                      isFinished
+                        ? 'bg-[#1f0a26]/70 border-[#f9c846]/50 opacity-85'
+                        : isOppTurn
                         ? 'bg-[#3d1249]/95 border-[#f9c846] shadow-[0_0_18px_rgba(249,200,70,0.45)]'
                         : isNext
                           ? 'bg-[#2a0e36]/85 border-[#6BB8E4]/55'
@@ -945,10 +972,17 @@ export function GameBoard({
                           <span className="truncate">{opp.name.split(' ')[0]}</span>
                         </div>
                         <div className="text-[10px] text-[#fdf6e7]/70 font-semibold">
-                          {opp.cardCount} {opp.cardCount === 1 ? 'card' : 'cards'}
+                          {isFinished
+                            ? `${finishRank === 1 ? '🥇' : finishRank === 2 ? '🥈' : finishRank === 3 ? '🥉' : '🏁'} #${finishRank} Done!`
+                            : `${opp.cardCount} ${opp.cardCount === 1 ? 'card' : 'cards'}`}
                         </div>
                       </div>
                     </div>
+                    {isFinished && (
+                      <span className="absolute -top-1.5 right-1.5 px-1.5 py-0.2 rounded-full bg-[#f9c846] text-[#1b0822] text-[8px] font-extrabold">
+                        #{finishRank}
+                      </span>
+                    )}
                     {opp.zingCalled && opp.cardCount === 1 && (
                       <span className="mt-1 inline-block text-center px-1.5 py-0.5 rounded-full bg-[#f9c846] text-[#1b0822] text-[9px] font-extrabold">
                         ZING!
@@ -1253,6 +1287,13 @@ export function GameBoard({
                 }}
                 className="w-full overflow-x-auto pb-1 pt-3"
               >
+                {myRank > 0 && view.phase === 'playing' ? (
+                  <div className="py-6 px-3 text-center">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-[#f9c846]/18 border border-[#f9c846]/55 text-[#fef3c7] font-display font-bold text-sm">
+                      {myRank === 1 ? '🥇' : myRank === 2 ? '🥈' : myRank === 3 ? '🥉' : '🏁'} Finished #{myRank}! Watching the rest...
+                    </div>
+                  </div>
+                ) : (
                 <div className="flex items-end px-2 min-h-[138px] w-max mx-auto">
                   {sortedHand.map((inst) => {
                     const def = getCardDef(inst.cardId);
@@ -1296,6 +1337,7 @@ export function GameBoard({
                     );
                   })}
                 </div>
+                )}
               </div>
             </div>
           </div>
@@ -1589,6 +1631,13 @@ export function GameBoard({
               }}
               className="w-full overflow-x-auto pb-1.5 pt-4 flex justify-center"
             >
+              {myRank > 0 && view.phase === 'playing' ? (
+                <div className="w-full py-5 px-4 text-center">
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-[#f9c846]/18 border border-[#f9c846]/55 text-[#fef3c7] font-display font-bold text-base">
+                    {myRank === 1 ? '🥇' : myRank === 2 ? '🥈' : myRank === 3 ? '🥉' : '🏁'} You finished #{myRank}! Watching the remaining players finish...
+                  </div>
+                </div>
+              ) : (
               <div className="flex items-end px-8 min-h-[168px]">
                 {sortedHand.map((inst) => {
                   const def = getCardDef(inst.cardId);
@@ -1631,6 +1680,7 @@ export function GameBoard({
                   );
                 })}
               </div>
+              )}
             </div>
           </div>
         </div>
@@ -1751,25 +1801,41 @@ export function GameBoard({
 
             <div className="space-y-1.5 mb-6 text-left">
               {[...view.players]
-                .sort((a, b) => a.cardCount - b.cardCount)
-                .map((p, i) => (
-                  <div
-                    key={p.id}
-                    className={`flex items-center justify-between px-3 py-2 rounded-xl border text-sm ${
-                      i === 0
-                        ? 'bg-[#f9c846]/15 border-[#f9c846]/50 font-bold'
-                        : 'bg-white/5 border-white/10'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2">
-                      <span>{p.avatar}</span>
-                      <span>{p.name}</span>
-                    </span>
-                    <span className="text-xs font-bold text-[#fdf6e7]/75">
-                      {p.cardCount === 0 ? '🏆 Empty Hand' : `${p.cardCount} left`}
-                    </span>
-                  </div>
-                ))}
+                .sort((a, b) => {
+                  const ra = finishedOrder.indexOf(a.id);
+                  const rb = finishedOrder.indexOf(b.id);
+                  if (ra !== -1 && rb !== -1) return ra - rb;
+                  if (ra !== -1) return -1;
+                  if (rb !== -1) return 1;
+                  return a.cardCount - b.cardCount;
+                })
+                .map((p, i) => {
+                  const place = finishedOrder.indexOf(p.id) + 1;
+                  const medal = place === 1 ? '🥇' : place === 2 ? '🥈' : place === 3 ? '🥉' : place > 0 ? `#${place}` : '💀';
+                  return (
+                    <div
+                      key={p.id}
+                      className={`flex items-center justify-between px-3 py-2 rounded-xl border text-sm ${
+                        i === 0
+                          ? 'bg-[#f9c846]/15 border-[#f9c846]/50 font-bold'
+                          : 'bg-white/5 border-white/10'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <span className="w-6 text-center">{medal}</span>
+                        <span>{p.avatar}</span>
+                        <span>{p.name}</span>
+                      </span>
+                      <span className="text-xs font-bold text-[#fdf6e7]/75">
+                        {place > 0
+                          ? `#${place} Place`
+                          : view.options.playUntilLast
+                            ? `Last · ${p.cardCount} left`
+                            : `${p.cardCount} left`}
+                      </span>
+                    </div>
+                  );
+                })}
             </div>
 
             <div className="flex gap-3">

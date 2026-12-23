@@ -26,6 +26,7 @@ export default function App() {
     stacking: boolean;
     botDelayMs: number;
     turnTimerSec: number;
+    playUntilLast: boolean;
   } | null>(null);
   const [showRules, setShowRules] = useState(false);
   const online = useOnlineRoom();
@@ -52,6 +53,7 @@ export default function App() {
       stacking: boolean;
       botDelayMs: number;
       turnTimerSec: number;
+      playUntilLast: boolean;
     }) => {
       clearBotTimer();
       setSoloConfig(cfg);
@@ -70,6 +72,7 @@ export default function App() {
           startingHandSize: 7,
           botDelayMs: cfg.botDelayMs,
           turnTimerSec: cfg.turnTimerSec,
+          playUntilLast: cfg.playUntilLast,
         })
       );
     },
@@ -167,6 +170,7 @@ export default function App() {
                   stacking: opts.stacking,
                   botDelayMs: opts.botDelayMs,
                   turnTimerSec: opts.turnTimerSec,
+                  playUntilLast: opts.playUntilLast,
                 },
                 maxPlayers: opts.maxPlayers,
               })
@@ -252,12 +256,12 @@ export default function App() {
         connecting={online.connecting}
         error={online.error}
         onStartSolo={startSolo}
-        onCreateOnline={({ name, avatar, stacking, botDelayMs, turnTimerSec }) =>
+        onCreateOnline={({ name, avatar, stacking, botDelayMs, turnTimerSec, playUntilLast }) =>
           void online.send({
             type: 'create_room',
             name,
             avatar,
-            options: { stacking, startingHandSize: 7, botDelayMs, turnTimerSec },
+            options: { stacking, startingHandSize: 7, botDelayMs, turnTimerSec, playUntilLast },
           })
         }
         onJoinOnline={({ name, avatar, code }) =>

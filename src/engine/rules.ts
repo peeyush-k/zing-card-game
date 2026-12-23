@@ -111,7 +111,21 @@ export function getTopCard(state: GameState): CardInstance {
 
 export function getNextPlayerIndex(state: GameState, steps = 1): number {
   const n = state.players.length;
-  return (((state.currentPlayerIndex + state.direction * steps) % n) + n) % n;
+  const activeCount = state.players.filter((p) => p.hand.length > 0).length;
+  if (activeCount === 0) {
+    return (((state.currentPlayerIndex + state.direction * steps) % n) + n) % n;
+  }
+  let idx = state.currentPlayerIndex;
+  let remaining = steps;
+  let safety = 0;
+  while (remaining > 0 && safety < n * 4) {
+    idx = (((idx + state.direction) % n) + n) % n;
+    safety++;
+    if (state.players[idx].hand.length > 0) {
+      remaining--;
+    }
+  }
+  return idx;
 }
 
 export function getReasonLabel(reason: PlayReason): string {

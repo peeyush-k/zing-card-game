@@ -34,6 +34,7 @@ interface HomeScreenProps {
     stacking: boolean;
     botDelayMs: number;
     turnTimerSec: number;
+    playUntilLast: boolean;
   }) => void;
   onCreateOnline: (config: {
     name: string;
@@ -41,6 +42,7 @@ interface HomeScreenProps {
     stacking: boolean;
     botDelayMs: number;
     turnTimerSec: number;
+    playUntilLast: boolean;
   }) => void;
   onJoinOnline: (config: { name: string; avatar: string; code: string }) => void;
   onOpenRules: () => void;
@@ -68,6 +70,7 @@ export function HomeScreen({
   });
   const [stacking, setStacking] = useState(true);
   const [turnTimerSec, setTurnTimerSec] = useState<number>(30);
+  const [playUntilLast, setPlayUntilLast] = useState(false);
   const [joinCode, setJoinCode] = useState(initialJoinCode);
 
   const persist = () => {
@@ -190,6 +193,23 @@ export function HomeScreen({
               </span>
             </button>
             <button
+              onClick={() => setPlayUntilLast((v) => !v)}
+              className={`flex items-center justify-between px-4 py-2 rounded-xl border font-bold text-sm transition cursor-pointer ${
+                playUntilLast
+                  ? 'bg-[#3682AD]/30 border-[#6BB8E4] text-[#e0f2fe]'
+                  : 'bg-white/8 border-white/15 text-[#fdf6e7]/75'
+              }`}
+              title="Keep playing until only 1 player still holds cards"
+            >
+              <span className="flex items-center gap-2 truncate">
+                <Users className="w-4 h-4 shrink-0" />
+                <span className="truncate">Play Until Last</span>
+              </span>
+              <span className="text-xs px-2 py-0.5 rounded-full bg-black/30 shrink-0">
+                {playUntilLast ? 'ON' : 'OFF'}
+              </span>
+            </button>
+            <button
               onClick={onOpenRules}
               className="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white/8 hover:bg-white/15 text-xs font-bold transition cursor-pointer"
             >
@@ -269,6 +289,7 @@ export function HomeScreen({
                   stacking,
                   botDelayMs,
                   turnTimerSec,
+                  playUntilLast,
                 });
               }}
               className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#f9c846] to-[#f2631f] text-[#1b0822] font-display font-bold text-lg shadow-lg hover:scale-[1.02] active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer"
@@ -299,6 +320,7 @@ export function HomeScreen({
                     stacking,
                     botDelayMs,
                     turnTimerSec,
+                    playUntilLast,
                   });
                 }}
                 className="w-full py-2.5 rounded-xl bg-[#3682AD] hover:bg-[#4696c4] text-white font-display font-bold text-base shadow-lg transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 mb-3"
@@ -351,6 +373,7 @@ interface LobbyScreenProps {
     maxPlayers?: number;
     botDelayMs?: number;
     turnTimerSec?: number;
+    playUntilLast?: boolean;
   }) => void;
   onAddBot: () => void;
   onRemovePlayer: (playerId: string) => void;
@@ -546,6 +569,30 @@ export function LobbyScreen({
             </span>
             <span className="text-xs px-2.5 py-0.5 rounded-full bg-black/30">
               {(room.options.turnTimerSec ?? 30) > 0 ? `${room.options.turnTimerSec}s` : 'OFF'}
+            </span>
+          </button>
+
+          <button
+            disabled={!isHost}
+            onClick={() =>
+              onUpdateOptions({
+                playUntilLast: !room.options.playUntilLast,
+              })
+            }
+            className={`sm:col-span-2 flex items-center justify-between px-4 py-2.5 rounded-xl border text-sm font-bold transition ${
+              isHost ? 'cursor-pointer' : 'cursor-default opacity-80'
+            } ${
+              room.options.playUntilLast
+                ? 'bg-[#3682AD]/30 border-[#6BB8E4] text-[#e0f2fe]'
+                : 'bg-white/6 border-white/15 text-[#fdf6e7]/80'
+            }`}
+          >
+            <span className="flex items-center gap-2">
+              <Users className="w-4 h-4 text-[#6BB8E4]" />
+              Play Until Last (2nd-last empties hand)
+            </span>
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-black/30">
+              {room.options.playUntilLast ? 'ON' : 'OFF'}
             </span>
           </button>
 
