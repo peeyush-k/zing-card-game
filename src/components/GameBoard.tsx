@@ -249,6 +249,7 @@ export function GameBoard({
     new Map(view.players.map((p) => [p.id, p.cardCount]))
   );
   const animIdRef = useRef<number>(1);
+  const animTimersRef = useRef<Set<number>>(new Set());
   const discardRef = useRef<HTMLDivElement | null>(null);
   const drawPileRef = useRef<HTMLButtonElement | null>(null);
   const playerRefs = useRef<Record<string, HTMLElement | null>>({});
@@ -468,6 +469,17 @@ export function GameBoard({
     return () => clearTimeout(t);
   }, [counterClash]);
 
+  // Clean up any pending flying-card timers only when unmounting the board
+  useEffect(() => {
+    const timers = animTimersRef.current;
+    return () => {
+      for (const id of timers) {
+        window.clearTimeout(id);
+      }
+      timers.clear();
+    };
+  }, []);
+
   // Spawn flying card animations when someone plays a card or draws from the deck
   useEffect(() => {
     const newAnims: FlyingCardAnim[] = [];
@@ -558,7 +570,12 @@ export function GameBoard({
 
     if (newAnims.length > 0) {
       const ids = new Set(newAnims.map((a) => a.id));
-      setFlyingCards((prev) => [...prev, ...newAnims]);
+      const hasNewPlay = newAnims.some((a) => a.kind === 'play');
+      setFlyingCards((prev) => {
+        // Evict any prior 'play' flying card immediately so cards can never stack stuck on top
+        const kept = hasNewPlay ? prev.filter((a) => a.kind !== 'play') : prev;
+        return [...kept, ...newAnims];
+      });
       // Trigger CSS transition on next frame
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
@@ -567,12 +584,13 @@ export function GameBoard({
           );
         });
       });
-      // Clean up after longest flight finishes
-      const maxEnd = Math.max(...newAnims.map((a) => a.delayMs + a.durationMs)) + 80;
+      // Track timer in ref (NOT cancelled on unrelated state updates!) so flights ALWAYS clear
+      const maxEnd = Math.max(...newAnims.map((a) => a.delayMs + a.durationMs)) + 60;
       const cleanup = window.setTimeout(() => {
+        animTimersRef.current.delete(cleanup);
         setFlyingCards((prev) => prev.filter((a) => !ids.has(a.id)));
       }, maxEnd);
-      return () => window.clearTimeout(cleanup);
+      animTimersRef.current.add(cleanup);
     }
   }, [view.topCard.uid, view.topCard.cardId, view.players, view.lastPlay, view.myId]);
 
