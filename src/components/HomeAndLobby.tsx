@@ -114,14 +114,14 @@ export function HomeScreen({
       </div>
 
       {/* Main Card */}
-      <div className="w-full max-w-3xl rounded-3xl border border-[#f9c846]/30 bg-[#250a2e]/85 backdrop-blur-xl p-4 sm:p-6 shadow-2xl">
+      <div className="w-full max-w-3xl rounded-3xl border border-[#f9c846]/30 bg-[#250a2e]/85 backdrop-blur-xl p-4 sm:p-6 shadow-2xl overflow-hidden">
         {/* Player Identity & Shared Rules Row */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-white/10">
-          <div className="flex-1">
+          <div className="flex-1 min-w-0">
             <label className="block text-[11px] font-bold uppercase tracking-wider text-[#fdf6e7]/60 mb-1.5">
               Your Name &amp; Avatar
             </label>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <span className="text-3xl w-12 h-12 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
                 {avatar}
               </span>
@@ -130,7 +130,7 @@ export function HomeScreen({
                 onChange={(e) => setName(e.target.value)}
                 maxLength={18}
                 placeholder="Enter your name"
-                className="flex-1 px-4 py-2.5 rounded-xl bg-white/10 border border-white/15 text-base font-bold outline-none focus:border-[#f9c846]"
+                className="flex-1 min-w-0 w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/15 text-base font-bold outline-none focus:border-[#f9c846]"
               />
             </div>
             <div className="flex flex-wrap gap-1.5 mt-2.5">
@@ -187,9 +187,9 @@ export function HomeScreen({
         )}
 
         {/* Game Mode Cards */}
-        <div className="grid md:grid-cols-2 gap-4 mt-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
           {/* Solo vs Bots */}
-          <div className="rounded-2xl bg-white/5 border border-white/10 p-5 flex flex-col justify-between">
+          <div className="min-w-0 rounded-2xl bg-white/5 border border-white/10 p-4 sm:p-5 flex flex-col justify-between">
             <div>
               <div className="flex items-center gap-2 text-[#f9c846] font-display text-xl font-bold mb-1">
                 <Bot className="w-5 h-5" />
@@ -259,7 +259,7 @@ export function HomeScreen({
           </div>
 
           {/* Online Multiplayer */}
-          <div className="rounded-2xl bg-white/5 border border-white/10 p-5 flex flex-col justify-between">
+          <div className="min-w-0 rounded-2xl bg-white/5 border border-white/10 p-4 sm:p-5 flex flex-col justify-between">
             <div>
               <div className="flex items-center gap-2 text-[#6BB8E4] font-display text-xl font-bold mb-1">
                 <Wifi className="w-5 h-5" />
@@ -291,13 +291,13 @@ export function HomeScreen({
               <label className="block text-[11px] font-bold uppercase tracking-wider text-[#fdf6e7]/60 mb-1.5">
                 Have a Room Code?
               </label>
-              <div className="flex gap-2">
+              <div className="flex gap-2 min-w-0">
                 <input
                   value={joinCode}
                   onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                   maxLength={6}
                   placeholder="ABCDE"
-                  className="flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/15 font-mono font-bold tracking-widest uppercase outline-none focus:border-[#6BB8E4]"
+                  className="flex-1 min-w-0 w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 font-mono font-bold tracking-widest uppercase outline-none focus:border-[#6BB8E4]"
                 />
                 <button
                   disabled={!joinCode.trim() || connecting}
@@ -309,7 +309,7 @@ export function HomeScreen({
                       code: joinCode.trim().toUpperCase(),
                     });
                   }}
-                  className="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-40 transition"
+                  className="shrink-0 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-40 transition"
                 >
                   <LogIn className="w-4 h-4" />
                   Join
