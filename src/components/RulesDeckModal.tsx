@@ -130,9 +130,6 @@ export function RulesDeckModal({ onClose }: RulesDeckModalProps) {
                     </div>
                   ))}
                 </div>
-                <p className="text-xs text-[#fdf6e7]/60 mt-3">
-                  All 6 suit colors now have 2 × Draw +2, 2 × Skip, and 2 × Reverse cards — plus 6 Wild and 6 Wild +4 cards (188 total).
-                </p>
               </div>
             </div>
           ) : (

@@ -72,11 +72,29 @@ export function HomeScreen({
   const [turnTimerSec, setTurnTimerSec] = useState<number>(30);
   const [playUntilLast, setPlayUntilLast] = useState(false);
   const [joinCode, setJoinCode] = useState(initialJoinCode);
+  const [showProfileModal, setShowProfileModal] = useState<boolean>(
+    () => !localStorage.getItem('zing_profile_set')
+  );
+  const [draftName, setDraftName] = useState<string>(() => localStorage.getItem('zing_name') || '');
+  const [draftAvatar, setDraftAvatar] = useState<string>(
+    () => localStorage.getItem('zing_avatar') || '😎'
+  );
 
   const persist = () => {
     localStorage.setItem('zing_name', name.trim() || 'Player');
     localStorage.setItem('zing_avatar', avatar);
     localStorage.setItem('zing_bot_delay', String(botDelayMs));
+    localStorage.setItem('zing_profile_set', '1');
+  };
+
+  const saveProfileModal = () => {
+    const cleanName = draftName.trim() || 'Player';
+    setName(cleanName);
+    setAvatar(draftAvatar);
+    localStorage.setItem('zing_name', cleanName);
+    localStorage.setItem('zing_avatar', draftAvatar);
+    localStorage.setItem('zing_profile_set', '1');
+    setShowProfileModal(false);
   };
 
   return (
@@ -106,17 +124,9 @@ export function HomeScreen({
 
       {/* Title */}
       <div className="text-center mb-6">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f9c846]/15 border border-[#f9c846]/35 text-[#f9c846] text-xs font-bold tracking-widest uppercase mb-2">
-          188 Custom Cards · 6 Suits · Counter-Match Rules
-        </div>
         <h1 className="font-display text-5xl sm:text-7xl font-bold tracking-tight text-[#fdf6e7] drop-shadow-[0_6px_28px_rgba(249,200,70,0.35)]">
           ZING<span className="text-[#f9c846]">!</span>
         </h1>
-        <p className="text-sm text-[#fdf6e7]/75 mt-1 max-w-lg mx-auto">
-          Match by <strong>color</strong>, <strong>twin name</strong>, or{' '}
-          <strong className="text-[#6EC299]">COUNTERED BY</strong> icons — yell{' '}
-          <strong className="text-[#f9c846]">ZING!</strong> before your last card!
-        </p>
       </div>
 
       {/* Main Card */}
@@ -362,6 +372,76 @@ export function HomeScreen({
           </div>
         </div>
       </div>
+
+      {/* First-visit Name & Avatar Welcome Modal */}
+      {showProfileModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+          <div className="animate-pop-in w-full max-w-sm rounded-3xl border-2 border-[#f9c846]/55 bg-[#2a0c34] p-6 shadow-2xl">
+            <div className="text-center mb-4">
+              <div className="w-16 h-16 mx-auto mb-2 rounded-2xl bg-white/10 border border-[#f9c846]/40 flex items-center justify-center text-4xl shadow-inner">
+                {draftAvatar}
+              </div>
+              <h2 className="font-display text-2xl font-bold text-[#f9c846]">
+                Welcome to ZING!
+              </h2>
+              <p className="text-xs text-[#fdf6e7]/65 mt-0.5">
+                Enter your name and pick an avatar to get started.
+              </p>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                saveProfileModal();
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#fdf6e7]/60 mb-1.5">
+                  Your Name
+                </label>
+                <input
+                  autoFocus
+                  value={draftName}
+                  onChange={(e) => setDraftName(e.target.value)}
+                  maxLength={18}
+                  placeholder="Enter your name..."
+                  className="w-full min-w-0 px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-base font-bold outline-none focus:border-[#f9c846]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#fdf6e7]/60 mb-1.5">
+                  Choose Avatar
+                </label>
+                <div className="grid grid-cols-6 gap-2">
+                  {AVATAR_CHOICES.map((a) => (
+                    <button
+                      type="button"
+                      key={a}
+                      onClick={() => setDraftAvatar(a)}
+                      className={`h-10 rounded-xl text-xl flex items-center justify-center transition cursor-pointer ${
+                        draftAvatar === a
+                          ? 'bg-[#f9c846] scale-110 shadow-lg ring-2 ring-[#fdf6e7]'
+                          : 'bg-white/8 hover:bg-white/18'
+                      }`}
+                    >
+                      {a}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#f9c846] to-[#f2631f] text-[#1b0822] font-display font-bold text-lg shadow-lg hover:scale-[1.02] active:scale-[0.98] transition cursor-pointer"
+              >
+                Save &amp; Continue
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
