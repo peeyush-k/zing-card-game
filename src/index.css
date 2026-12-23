@@ -6,6 +6,12 @@
     background: #1b0822;
     color: #fdf6e7;
     overflow-x: hidden;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    touch-action: manipulation;
   }
 
   h1, h2, h3, .font-display {
@@ -114,6 +120,14 @@
 
 .animate-float-card {
   animation: floatCard 4.5s ease-in-out infinite;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Crisp custom scrollbars */

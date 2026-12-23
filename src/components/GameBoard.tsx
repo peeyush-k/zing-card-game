@@ -15,6 +15,8 @@ import {
   Zap,
   AlertTriangle,
   ArrowUpDown,
+  X,
+  ZoomIn,
 } from 'lucide-react';
 import {
   getCardDef,
@@ -26,6 +28,7 @@ import { COLOR_META, type CardColor, type ClientGameView, type PlayReason } from
 import { CardBack, CardZoom } from './CardZoom.js';
 import { ColorPickerModal } from './ColorPickerModal.js';
 import { sound } from '../utils/sound.js';
+import { useIsMobile } from '../utils/useIsMobile.js';
 
 interface FlyingCardAnim {
   id: number;
@@ -86,7 +89,12 @@ interface CircularLightArrowsProps {
   glow: string;
 }
 
-function CircularLightArrows({ direction, color, glow }: CircularLightArrowsProps) {
+function CircularLightArrows({
+  direction,
+  color,
+  glow,
+  sizeClass = 'h-[min(64vh,520px)]',
+}: CircularLightArrowsProps & { sizeClass?: string }) {
   // 4 sweeping curved arrow arcs arranged cleanly in a circle around the center card.
   // Each arc spans 62 degrees with a bold glowing chevron arrowhead pointing in the turn direction.
   const radius = 212;
@@ -103,7 +111,7 @@ function CircularLightArrows({ direction, color, glow }: CircularLightArrowsProp
   return (
     <svg
       viewBox="0 0 500 500"
-      className={`absolute h-[min(64vh,520px)] aspect-square pointer-events-none select-none z-0 ${
+      className={`absolute ${sizeClass} aspect-square pointer-events-none select-none z-0 ${
         direction === 1 ? 'animate-spin-cw-slow' : 'animate-spin-ccw-slow'
       }`}
       style={{ filter: `drop-shadow(0 0 12px ${glow})` }}
@@ -205,7 +213,9 @@ export function GameBoard({
   onLeave,
   onOpenRules,
 }: GameBoardProps) {
+  const isMobile = useIsMobile(767);
   const [hoveredCardId, setHoveredCardId] = useState<number | null>(null);
+  const [zoomCardId, setZoomCardId] = useState<number | null>(null);
   const [pendingWildUid, setPendingWildUid] = useState<string | null>(null);
   const [showLog, setShowLog] = useState(false);
   const [sortMode, setSortMode] = useState<'none' | 'color' | 'playable'>('color');
@@ -635,27 +645,28 @@ export function GameBoard({
   const currentTurnPlayer = view.players[view.currentPlayerIndex];
 
   return (
-    <div className="zing-table-bg h-screen w-screen overflow-hidden flex flex-col select-none relative">
+    <div className="zing-table-bg h-[100dvh] w-screen overflow-hidden flex flex-col select-none relative">
       {/* Top HUD Bar */}
-      <header className="h-14 shrink-0 px-4 flex items-center justify-between border-b border-white/10 bg-[#17051e]/70 backdrop-blur-md z-30">
-        <div className="flex items-center gap-3">
+      <header className="h-12 md:h-14 shrink-0 px-2.5 md:px-4 flex items-center justify-between gap-2 border-b border-white/10 bg-[#17051e]/75 backdrop-blur-md z-30">
+        <div className="flex items-center gap-1.5 md:gap-3 min-w-0">
           <button
             onClick={onLeave}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/8 hover:bg-white/15 text-xs font-bold transition cursor-pointer"
+            className="flex items-center gap-1 px-2.5 md:px-3 py-1.5 rounded-xl bg-white/8 hover:bg-white/15 text-xs font-bold transition cursor-pointer shrink-0"
+            title="Exit game"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            Exit
+            <span className="hidden sm:inline">Exit</span>
           </button>
-          <span className="font-display font-bold text-xl tracking-wide text-[#f9c846]">
+          <span className="font-display font-bold text-lg md:text-xl tracking-wide text-[#f9c846] shrink-0">
             ZING!
           </span>
           {mode === 'online' && roomCode && (
             <button
               onClick={copyRoom}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f9c846]/15 border border-[#f9c846]/35 text-xs font-mono font-bold text-[#f9c846] hover:bg-[#f9c846]/25 transition cursor-pointer"
+              className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#f9c846]/15 border border-[#f9c846]/35 text-[11px] md:text-xs font-mono font-bold text-[#f9c846] hover:bg-[#f9c846]/25 transition cursor-pointer shrink-0"
               title="Copy room code"
             >
-              {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? <Check className="w-3 h-3 md:w-3.5 md:h-3.5" /> : <Copy className="w-3 h-3 md:w-3.5 md:h-3.5" />}
               {roomCode}
             </button>
           )}
@@ -673,7 +684,7 @@ export function GameBoard({
           </span>
         </div>
 
-        {/* Clear Turn Order Strip in Top Center */}
+        {/* Clear Turn Order Strip in Top Center (wide desktop) */}
         <div className="hidden xl:flex items-center gap-1 px-3 py-1 rounded-full bg-white/6 border border-white/10 max-w-[42%]">
           {view.players.map((p, idx) => {
             const isCur = idx === view.currentPlayerIndex;
@@ -701,30 +712,33 @@ export function GameBoard({
           })}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 md:gap-2 shrink-0">
           <div
-            className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-bold"
+            className="flex items-center gap-1.5 px-2.5 md:px-3 py-1 rounded-full border text-[11px] md:text-xs font-bold"
             style={{
               backgroundColor: `${activeColorMeta.hex}2b`,
               borderColor: activeColorMeta.hex,
             }}
           >
             <span
-              className="w-3 h-3 rounded-full border border-white/80"
+              className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full border border-white/80 shrink-0"
               style={{ backgroundColor: activeColorMeta.hex }}
             />
             {isMyTurn ? (
               <span className="text-[#f9c846]">YOUR TURN</span>
             ) : (
-              <span>{currentTurnPlayer?.name}&apos;s turn</span>
+              <span className="truncate max-w-[78px] md:max-w-none">
+                {isMobile ? currentTurnPlayer?.name.split(' ')[0] : `${currentTurnPlayer?.name}'s turn`}
+              </span>
             )}
           </div>
           <button
             onClick={onOpenRules}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/8 hover:bg-white/15 text-xs font-bold transition cursor-pointer"
+            className="flex items-center gap-1.5 p-2 md:px-3 md:py-1.5 rounded-xl bg-white/8 hover:bg-white/15 text-xs font-bold transition cursor-pointer"
+            title="Rules & Deck"
           >
-            <BookOpen className="w-3.5 h-3.5" />
-            Rules
+            <BookOpen className="w-4 h-4 md:w-3.5 md:h-3.5" />
+            <span className="hidden md:inline">Rules</span>
           </button>
           <button
             onClick={handleToggleMute}
@@ -747,7 +761,355 @@ export function GameBoard({
 
       {/* Main Content Area */}
       <div className="flex-1 min-h-0 flex relative">
-        {/* Table Canvas */}
+        {isMobile ? (
+          /* ================= DEDICATED MOBILE TABLETOP ================= */
+          <div className="flex-1 min-w-0 min-h-0 flex flex-col justify-between px-2.5 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] relative zing-felt-ring">
+            {/* Compact Opponents Strip */}
+            <div className="shrink-0 flex items-stretch gap-2 overflow-x-auto pb-1 no-scrollbar">
+              {opponents.map((opp) => {
+                const seatIdx = view.players.findIndex((p) => p.id === opp.id);
+                const isOppTurn = view.phase === 'playing' && seatIdx === view.currentPlayerIndex;
+                const isNext = view.phase === 'playing' && opp.id === nextTurnPlayerId && !isOppTurn;
+                return (
+                  <div
+                    key={opp.id}
+                    ref={(el) => {
+                      playerRefs.current[opp.id] = el;
+                    }}
+                    className={`relative shrink-0 flex flex-col justify-between rounded-2xl px-2.5 py-1.5 border min-w-[104px] transition-all ${
+                      isOppTurn
+                        ? 'bg-[#3d1249]/95 border-[#f9c846] shadow-[0_0_18px_rgba(249,200,70,0.45)]'
+                        : isNext
+                          ? 'bg-[#2a0e36]/85 border-[#6BB8E4]/55'
+                          : 'bg-[#250b2e]/80 border-white/12'
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-lg leading-none">{opp.avatar}</span>
+                      <div className="leading-tight min-w-0">
+                        <div className="text-[11px] font-bold truncate max-w-[66px] flex items-center gap-1">
+                          <span className="opacity-55 text-[9px]">#{seatIdx + 1}</span>
+                          <span className="truncate">{opp.name.split(' ')[0]}</span>
+                        </div>
+                        <div className="text-[10px] text-[#fdf6e7]/70 font-semibold">
+                          {opp.cardCount} {opp.cardCount === 1 ? 'card' : 'cards'}
+                        </div>
+                      </div>
+                    </div>
+                    {opp.zingCalled && opp.cardCount === 1 && (
+                      <span className="mt-1 inline-block text-center px-1.5 py-0.5 rounded-full bg-[#f9c846] text-[#1b0822] text-[9px] font-extrabold">
+                        ZING!
+                      </span>
+                    )}
+                    {isOppTurn && !opp.zingVulnerable && (
+                      <span className="absolute -top-1.5 right-1.5 px-1.5 py-0.2 rounded-full bg-[#f9c846] text-[#1b0822] text-[8px] font-extrabold uppercase animate-pulse">
+                        Turn
+                      </span>
+                    )}
+                    {isNext && !opp.zingVulnerable && (
+                      <span className="absolute -top-1.5 right-1.5 px-1.5 py-0.2 rounded-full bg-[#3682AD] text-white text-[8px] font-extrabold uppercase">
+                        Next
+                      </span>
+                    )}
+                    {opp.zingVulnerable && (
+                      <button
+                        onClick={() => onCatchZing(opp.id)}
+                        className="mt-1 w-full py-0.5 px-1.5 rounded-lg bg-[#ef4444] text-white text-[10px] font-extrabold flex items-center justify-center gap-0.5 animate-pulse cursor-pointer"
+                      >
+                        <AlertTriangle className="w-2.5 h-2.5" />
+                        CATCH +2
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Mobile Center Arena: Top-Left Corner Deck + Giant Center Card + Circular Arrows */}
+            <div className="flex-1 min-h-0 flex flex-col items-center justify-center relative my-1">
+              {/* Top-left compact Draw Pile inside center arena */}
+              <div className="absolute top-0 left-0 z-20 flex flex-col items-center gap-1">
+                <button
+                  ref={drawPileRef}
+                  onClick={onDrawCard}
+                  disabled={!isMyTurn || (Boolean(view.drawnCardUid) && view.pendingDraw === 0)}
+                  className={`relative transition-transform active:scale-95 ${
+                    isMyTurn && (!view.drawnCardUid || view.pendingDraw > 0)
+                      ? 'cursor-pointer'
+                      : 'opacity-80 cursor-default'
+                  }`}
+                >
+                  <div className="absolute inset-0 translate-x-1 translate-y-1 rounded-xl bg-[#200523] border border-[#fdf6e7]/35" />
+                  <CardBack
+                    count={view.drawPileCount}
+                    className={`w-[64px] h-[88px] ${
+                      mustDrawPenalty || mustDrawNormal
+                        ? 'ring-3 ring-[#f9c846] shadow-[0_0_20px_rgba(249,200,70,0.75)]'
+                        : ''
+                    }`}
+                  />
+                  {mustDrawPenalty && (
+                    <div className="absolute inset-x-0.5 bottom-1 rounded bg-[#ef4444] text-white text-[8px] font-extrabold py-0.5 text-center animate-pulse">
+                      +{view.pendingDraw}
+                    </div>
+                  )}
+                  {mustDrawNormal && (
+                    <div className="absolute inset-x-0.5 bottom-1 rounded bg-[#f9c846] text-[#1b0822] text-[8px] font-extrabold py-0.5 text-center animate-bounce">
+                      DRAW
+                    </div>
+                  )}
+                </button>
+                <span className="text-[9px] font-bold uppercase tracking-wider text-[#fdf6e7]/60">
+                  {view.pendingDraw > 0 ? `+${view.pendingDraw}` : 'Deck'}
+                </span>
+              </div>
+
+              {/* Compact Direction Badge top-right of center arena */}
+              <div className="absolute top-1 right-0 z-20 flex items-center gap-1 px-2 py-1 rounded-full bg-white/8 border border-white/15 text-[10px] font-bold">
+                {view.direction === 1 ? (
+                  <RotateCw className="w-3 h-3 text-[#6EC299]" />
+                ) : (
+                  <RotateCcw className="w-3 h-3 text-[#FFA4B3]" />
+                )}
+                {view.direction === 1 ? 'CW' : 'CCW'}
+              </div>
+
+              {/* Glowing Circular Light Arrows */}
+              <CircularLightArrows
+                direction={view.direction}
+                color={activeColorMeta.light}
+                glow={activeColorMeta.glow}
+                sizeClass="h-[min(45vh,335px)] max-w-[92vw]"
+              />
+
+              {/* Floating Action Callout */}
+              {callout && (
+                <div
+                  key={callout.key}
+                  className="animate-callout absolute top-1/2 left-1/2 z-40 pointer-events-none px-5 py-2 rounded-2xl border-2 border-[#fdf6e7] font-display font-bold text-2xl tracking-wider shadow-2xl whitespace-nowrap"
+                  style={{
+                    backgroundColor: callout.color,
+                    color: callout.color === '#f9c846' || callout.color === '#22c55e' ? '#1b0822' : '#fdf6e7',
+                  }}
+                >
+                  {callout.text}
+                </div>
+              )}
+
+              {/* Big Center Discard Card (tap to zoom!) */}
+              <button
+                onClick={() => setZoomCardId(view.topCard.cardId)}
+                className="relative p-2 rounded-[24px] transition-all duration-300 z-10 flex items-center justify-center cursor-zoom-in focus:outline-none"
+                style={{
+                  background: `radial-gradient(circle, ${activeColorMeta.glow} 0%, transparent 74%)`,
+                }}
+                title="Tap to inspect card"
+              >
+                <div
+                  ref={discardRef}
+                  key={slamKey}
+                  className={`relative h-[min(39vh,310px)] min-h-[185px] aspect-[827/1127] rounded-[18px] border-[3px] p-0.5 bg-[#1b0822]/45 ${
+                    slamKey > 0 ? 'animate-card-slam' : ''
+                  }`}
+                  style={{
+                    borderColor: activeColorMeta.hex,
+                    boxShadow: `0 0 36px ${activeColorMeta.glow}, 0 16px 32px rgba(0,0,0,0.55)`,
+                  }}
+                >
+                  {view.recentDiscard.map((inst, idx) => {
+                    const isTop = idx === view.recentDiscard.length - 1;
+                    const rot = isTop ? 0 : ((inst.cardId * 17) % 13) - 6;
+                    return (
+                      <img
+                        key={inst.uid}
+                        src={getCardImageUrl(inst.cardId, 'md')}
+                        alt={getCardDef(inst.cardId).name}
+                        className="absolute inset-0 w-full h-full object-cover rounded-[14px] shadow-xl border border-[#fdf6e7]/35"
+                        style={{
+                          transform: `rotate(${rot}deg) ${isTop ? 'scale(1)' : 'scale(0.95)'}`,
+                          opacity: isTop ? 1 : 0.35,
+                          zIndex: idx,
+                        }}
+                        draggable={false}
+                      />
+                    );
+                  })}
+                  <span className="absolute top-1.5 right-1.5 z-20 p-1 rounded-full bg-black/55 text-[#fdf6e7]/90">
+                    <ZoomIn className="w-3 h-3" />
+                  </span>
+                </div>
+
+                {/* Active Color Pill */}
+                <div
+                  className="absolute -bottom-2 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold border-2 border-[#1b0822] shadow-lg whitespace-nowrap"
+                  style={{ backgroundColor: activeColorMeta.hex, color: '#1b0822' }}
+                >
+                  <span className="bg-[#fdf6e7]/95 px-2 py-0.5 rounded-full">
+                    {activeColorMeta.label.toUpperCase()}
+                  </span>
+                </div>
+              </button>
+
+              {/* Mobile Counter Strip */}
+              {topDef.type === 'character' && topDef.counteredBy.length > 0 && (
+                <div className="mt-3.5 w-full flex items-center gap-1 overflow-x-auto px-1 pb-0.5 z-10">
+                  <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider text-[#fdf6e7]/55 mr-0.5">
+                    Counters:
+                  </span>
+                  {topDef.counteredBy.map((cName) => {
+                    const owned = myHandNames.has(cName);
+                    return (
+                      <span
+                        key={cName}
+                        className={`shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-md border whitespace-nowrap ${
+                          owned
+                            ? 'bg-[#22c55e]/25 border-[#4ade80] text-[#dcfce7]'
+                            : 'bg-white/6 border-white/10 text-[#fdf6e7]/75'
+                        }`}
+                      >
+                        {owned ? '✓ ' : ''}
+                        {cName}
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
+
+              {view.pendingDraw > 0 && (
+                <div className="mt-1.5 px-3 py-0.5 rounded-full bg-[#ef4444]/95 border border-[#fecaca] text-white text-[10px] font-extrabold shadow-lg z-10 animate-pulse">
+                  {view.options.stacking
+                    ? `Stack +${view.pendingDraw}: Play ${view.pendingDrawType === 'draw2' ? '+2/+4' : '+4'} or Draw`
+                    : `Penalty: +${view.pendingDraw}`}
+                </div>
+              )}
+            </div>
+
+            {/* Mobile Bottom Controls + Touch Hand Fan */}
+            <div className="shrink-0 flex flex-col gap-1 z-20">
+              <div className="flex items-center justify-between gap-2 px-0.5">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="text-lg">{me.avatar}</span>
+                  <div className="leading-tight min-w-0">
+                    <div className="text-xs font-bold flex items-center gap-1.5">
+                      <span>{view.myHand.length} cards</span>
+                      {me.zingCalled && view.myHand.length === 1 && (
+                        <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[#f9c846] text-[#1b0822] font-extrabold">
+                          SAFE
+                        </span>
+                      )}
+                      {me.zingVulnerable && (
+                        <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[#ef4444] text-white font-extrabold animate-pulse">
+                          ZING!
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[10px] text-[#fdf6e7]/60 truncate">
+                      {isMyTurn
+                        ? playableMap.size > 0
+                          ? `${playableMap.size} playable`
+                          : 'Tap Deck to draw'
+                        : `Waiting...`}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    onClick={() =>
+                      setSortMode((m) =>
+                        m === 'color' ? 'playable' : m === 'playable' ? 'none' : 'color'
+                      )
+                    }
+                    className="p-2 rounded-xl bg-white/10 active:bg-white/20 text-[10px] font-bold flex items-center gap-1 cursor-pointer"
+                    title="Sort hand"
+                  >
+                    <ArrowUpDown className="w-3.5 h-3.5" />
+                    <span className="hidden xs:inline">
+                      {sortMode === 'color' ? 'Color' : sortMode === 'playable' ? 'Play' : 'Deal'}
+                    </span>
+                  </button>
+
+                  {canPass && (
+                    <button
+                      onClick={onPassTurn}
+                      className="px-3 py-1.5 rounded-xl bg-[#3682AD] text-white text-xs font-extrabold shadow cursor-pointer"
+                    >
+                      Pass
+                    </button>
+                  )}
+
+                  <button
+                    onClick={onCallZing}
+                    disabled={!canCallZing}
+                    className={`flex items-center gap-1 px-3.5 py-1.5 rounded-2xl font-display font-bold text-sm tracking-wide border-2 transition-all ${
+                      zingUrgent
+                        ? 'bg-[#f9c846] border-[#fdf6e7] text-[#1b0822] animate-zing-pulse cursor-pointer'
+                        : canCallZing
+                          ? 'bg-gradient-to-r from-[#f9c846] to-[#f2631f] border-[#fdf6e7] text-[#1b0822] shadow cursor-pointer'
+                          : 'bg-white/8 border-white/15 text-white/35 cursor-not-allowed'
+                    }`}
+                  >
+                    <Zap className="w-3.5 h-3.5 fill-current" />
+                    ZING!
+                  </button>
+                </div>
+              </div>
+
+              {/* Touch-scrollable Hand Fan */}
+              <div
+                ref={(el) => {
+                  playerRefs.current[view.myId] = el;
+                }}
+                className="w-full overflow-x-auto pb-1 pt-3"
+              >
+                <div className="flex items-end px-2 min-h-[138px] w-max mx-auto">
+                  {sortedHand.map((inst) => {
+                    const def = getCardDef(inst.cardId);
+                    const reason = playableMap.get(inst.uid);
+                    const isPlayable = Boolean(reason);
+                    const isDrawn = view.drawnCardUid === inst.uid;
+                    const badge = reason ? REASON_BADGE[reason] : null;
+                    return (
+                      <button
+                        key={inst.uid}
+                        onClick={(e) => {
+                          if (isPlayable) {
+                            handleCardClick(inst.uid, inst.cardId, e.currentTarget);
+                          } else {
+                            setZoomCardId(inst.cardId);
+                          }
+                        }}
+                        className={`relative shrink-0 first:ml-0 -ml-2.5 rounded-xl transition-transform active:scale-95 focus:outline-none ${
+                          isPlayable ? '-translate-y-2.5 z-10' : 'opacity-65'
+                        } ${isDrawn ? 'ring-3 ring-[#6BB8E4]' : ''}`}
+                      >
+                        {isPlayable && badge && (
+                          <span
+                            className="absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-1.5 py-0.5 rounded-full text-[8px] font-extrabold tracking-wide shadow border border-black/25 z-20"
+                            style={{ backgroundColor: badge.bg, color: badge.text }}
+                          >
+                            {reason === 'counter' ? 'COUNTER' : reason === 'same_name' ? 'TWIN' : reason === 'stack' ? 'STACK' : reason === 'wild' ? 'WILD' : reason === 'action' ? 'ACTION' : 'MATCH'}
+                          </span>
+                        )}
+                        <img
+                          src={getCardImageUrl(inst.cardId, 'sm')}
+                          alt={def.name}
+                          className={`w-[88px] h-[120px] object-cover rounded-xl shadow-lg border-2 block ${
+                            isPlayable
+                              ? 'border-[#f9c846] shadow-[0_0_14px_rgba(249,200,70,0.45)]'
+                              : 'border-[#fdf6e7]/35'
+                          }`}
+                          draggable={false}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+        /* ================= DESKTOP TABLETOP (UNCHANGED) ================= */
         <div className="flex-1 min-w-0 flex flex-col justify-between px-4 py-2 relative zing-felt-ring">
           {/* Upper 3-Column Arena: [Left Corner Deck + Left Opponents] | [Giant Center Card] | [Right Opponents] */}
           <div className="flex-1 min-h-0 flex items-stretch gap-4 relative">
@@ -1054,39 +1416,87 @@ export function GameBoard({
           </div>
         </div>
 
-        {/* Right Activity Log Sidebar */}
+        )}
+
+        {/* Right Activity Log Sidebar (overlay drawer on mobile, static sidebar on desktop) */}
         {showLog && (
-          <aside className="hidden md:flex w-64 shrink-0 border-l border-white/10 bg-[#17051e]/65 backdrop-blur-md flex-col">
-            <div className="px-4 py-3 border-b border-white/10 text-xs font-extrabold uppercase tracking-widest text-[#f9c846] flex items-center justify-between">
-              <span>Live Feed</span>
-              <span className="text-[10px] text-white/45 font-semibold">
-                Turn {view.turnNumber}
-              </span>
-            </div>
-            <div className="flex-1 overflow-y-auto p-3 space-y-2">
-              {[...view.log].reverse().map((entry) => (
-                <div
-                  key={entry.id}
-                  className={`text-xs rounded-xl px-2.5 py-2 border leading-snug ${
-                    entry.kind === 'counter'
-                      ? 'bg-[#22c55e]/15 border-[#4ade80]/35 text-[#dcfce7]'
-                      : entry.kind === 'zing'
-                        ? 'bg-[#f9c846]/15 border-[#f9c846]/40 text-[#fef3c7]'
-                        : entry.kind === 'catch'
-                          ? 'bg-[#ef4444]/15 border-[#f87171]/40 text-[#fee2e2]'
-                          : entry.kind === 'win'
-                            ? 'bg-[#f9c846]/25 border-[#f9c846] text-[#fef9c3] font-bold'
-                            : 'bg-white/5 border-white/8 text-[#fdf6e7]/85'
-                  }`}
-                >
-                  <span className="font-bold text-white">{entry.actorName}</span>{' '}
-                  {entry.text}
+          <>
+            {isMobile && (
+              <div
+                onClick={() => setShowLog(false)}
+                className="fixed inset-0 z-40 bg-black/55 backdrop-blur-[2px]"
+              />
+            )}
+            <aside
+              className={`${
+                isMobile
+                  ? 'fixed inset-y-0 right-0 z-50 w-72 max-w-[85vw] shadow-2xl'
+                  : 'hidden md:flex w-64 shrink-0'
+              } flex flex-col border-l border-white/10 bg-[#17051e]/95 md:bg-[#17051e]/65 backdrop-blur-md`}
+            >
+              <div className="px-4 py-3 border-b border-white/10 text-xs font-extrabold uppercase tracking-widest text-[#f9c846] flex items-center justify-between">
+                <span>Live Feed</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] text-white/45 font-semibold">
+                    Turn {view.turnNumber}
+                  </span>
+                  {isMobile && (
+                    <button
+                      onClick={() => setShowLog(false)}
+                      className="p-1 rounded-lg bg-white/10 text-white/80"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
-              ))}
-            </div>
-          </aside>
+              </div>
+              <div className="flex-1 overflow-y-auto p-3 space-y-2">
+                {[...view.log].reverse().map((entry) => (
+                  <div
+                    key={entry.id}
+                    className={`text-xs rounded-xl px-2.5 py-2 border leading-snug ${
+                      entry.kind === 'counter'
+                        ? 'bg-[#22c55e]/15 border-[#4ade80]/35 text-[#dcfce7]'
+                        : entry.kind === 'zing'
+                          ? 'bg-[#f9c846]/15 border-[#f9c846]/40 text-[#fef3c7]'
+                          : entry.kind === 'catch'
+                            ? 'bg-[#ef4444]/15 border-[#f87171]/40 text-[#fee2e2]'
+                            : entry.kind === 'win'
+                              ? 'bg-[#f9c846]/25 border-[#f9c846] text-[#fef9c3] font-bold'
+                              : 'bg-white/5 border-white/8 text-[#fdf6e7]/85'
+                    }`}
+                  >
+                    <span className="font-bold text-white">{entry.actorName}</span>{' '}
+                    {entry.text}
+                  </div>
+                ))}
+              </div>
+            </aside>
+          </>
         )}
       </div>
+
+      {/* Mobile Tap-to-Zoom Card Modal */}
+      {zoomCardId !== null && (
+        <div
+          onClick={() => setZoomCardId(null)}
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+        >
+          <div onClick={(e) => e.stopPropagation()} className="animate-pop-in">
+            <CardZoom
+              cardId={zoomCardId}
+              label={zoomCardId === view.topCard.cardId ? 'Top Card' : 'Card Inspector'}
+              myHandNames={zoomCardId === view.topCard.cardId ? myHandNames : undefined}
+            />
+          </div>
+          <button
+            onClick={() => setZoomCardId(null)}
+            className="mt-4 px-5 py-2 rounded-full bg-white/15 text-sm font-bold text-[#fdf6e7]"
+          >
+            Tap anywhere to close
+          </button>
+        </div>
+      )}
 
       {/* Flying Card Animation Layer */}
       {flyingCards.map((anim) => (

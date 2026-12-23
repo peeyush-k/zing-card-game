@@ -74,7 +74,7 @@ export function HomeScreen({
   };
 
   return (
-    <div className="zing-table-bg min-h-screen w-full flex flex-col items-center justify-center px-6 py-8 relative overflow-hidden">
+    <div className="zing-table-bg min-h-[100dvh] w-full flex flex-col items-center justify-center px-3.5 sm:px-6 py-5 sm:py-8 relative overflow-hidden">
       {/* Subtle fanned card showcase in background */}
       <div className="hidden lg:flex items-center justify-center gap-3 mb-4 pointer-events-none">
         {SHOWCASE_CARDS.map((cid, i) => {
@@ -103,7 +103,7 @@ export function HomeScreen({
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f9c846]/15 border border-[#f9c846]/35 text-[#f9c846] text-xs font-bold tracking-widest uppercase mb-2">
           188 Custom Cards · 6 Suits · Counter-Match Rules
         </div>
-        <h1 className="font-display text-6xl sm:text-7xl font-bold tracking-tight text-[#fdf6e7] drop-shadow-[0_6px_28px_rgba(249,200,70,0.35)]">
+        <h1 className="font-display text-5xl sm:text-7xl font-bold tracking-tight text-[#fdf6e7] drop-shadow-[0_6px_28px_rgba(249,200,70,0.35)]">
           ZING<span className="text-[#f9c846]">!</span>
         </h1>
         <p className="text-sm text-[#fdf6e7]/75 mt-1 max-w-lg mx-auto">
@@ -114,7 +114,7 @@ export function HomeScreen({
       </div>
 
       {/* Main Card */}
-      <div className="w-full max-w-3xl rounded-3xl border border-[#f9c846]/30 bg-[#250a2e]/85 backdrop-blur-xl p-6 shadow-2xl">
+      <div className="w-full max-w-3xl rounded-3xl border border-[#f9c846]/30 bg-[#250a2e]/85 backdrop-blur-xl p-4 sm:p-6 shadow-2xl">
         {/* Player Identity & Shared Rules Row */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-white/10">
           <div className="flex-1">
@@ -362,8 +362,8 @@ export function LobbyScreen({
   };
 
   return (
-    <div className="zing-table-bg min-h-screen w-full flex flex-col items-center justify-center p-6">
-      <div className="w-full max-w-2xl rounded-3xl border border-[#f9c846]/35 bg-[#250a2e]/90 backdrop-blur-xl p-7 shadow-2xl">
+    <div className="zing-table-bg min-h-[100dvh] w-full flex flex-col items-center justify-center p-3.5 sm:p-6">
+      <div className="w-full max-w-2xl rounded-3xl border border-[#f9c846]/35 bg-[#250a2e]/90 backdrop-blur-xl p-4 sm:p-7 shadow-2xl">
         <div className="flex items-center justify-between mb-6">
           <button
             onClick={onLeave}
@@ -392,17 +392,17 @@ export function LobbyScreen({
               {room.code}
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-1.5 justify-center">
             <button
               onClick={copyCode}
-              className="px-4 py-2.5 rounded-xl bg-[#f9c846]/20 hover:bg-[#f9c846]/30 border border-[#f9c846]/40 text-[#f9c846] text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"
+              className="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-[#f9c846]/20 hover:bg-[#f9c846]/30 border border-[#f9c846]/40 text-[#f9c846] text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"
             >
               {copiedCode ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               {copiedCode ? 'Copied!' : 'Copy Code'}
             </button>
             <button
               onClick={copyInviteLink}
-              className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"
+              className="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"
             >
               {copiedLink ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               {copiedLink ? 'Link Copied!' : 'Invite Link'}
@@ -507,14 +507,14 @@ export function LobbyScreen({
                 ({((room.options.botDelayMs ?? 1800) / 1000).toFixed(1)}s per move)
               </span>
             </span>
-            <div className="flex gap-1.5">
+            <div className="flex flex-wrap gap-1.5">
               {BOT_DELAY_PRESETS.map((p) => (
                 <button
                   key={p.ms}
                   disabled={!isHost}
                   onClick={() => onUpdateOptions({ botDelayMs: p.ms })}
                   title={p.title}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
+                  className={`flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-xs font-bold transition whitespace-nowrap ${
                     (room.options.botDelayMs ?? 1800) === p.ms
                       ? 'bg-[#6EC299] text-[#052e16]'
                       : 'bg-white/10 hover:bg-white/20 text-[#fdf6e7]/85'

@@ -45,7 +45,7 @@ export function CardZoom({ cardId, label, myHandNames }: CardZoomProps) {
   const colorMeta = def.color === 'wild' ? null : COLOR_META[def.color];
 
   return (
-    <div className="w-[244px] rounded-2xl bg-[#270b30]/95 border border-[#f9c846]/40 shadow-2xl p-2.5 backdrop-blur-md pointer-events-none">
+    <div className="w-[244px] max-w-[82vw] rounded-2xl bg-[#270b30]/95 border border-[#f9c846]/40 shadow-2xl p-2.5 backdrop-blur-md pointer-events-none">
       {label && (
         <div className="text-[10px] font-bold uppercase tracking-widest text-[#f9c846] mb-1.5 flex items-center justify-between px-0.5">
           <span>{label}</span>
