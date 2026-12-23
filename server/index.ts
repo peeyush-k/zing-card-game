@@ -10,6 +10,7 @@ import {
   createGame,
   DEFAULT_OPTIONS,
   drawAction,
+  handleTurnTimeout,
   passTurn,
   playCard,
   toClientView,
@@ -43,6 +44,7 @@ interface Room {
   members: RoomMember[];
   game: GameState | null;
   botTimer: NodeJS.Timeout | null;
+  turnTimer: NodeJS.Timeout | null;
   lastActivity: number;
 }
 
@@ -111,6 +113,43 @@ function clearBotTimer(room: Room): void {
   }
 }
 
+function clearTurnTimer(room: Room): void {
+  if (room.turnTimer) {
+    clearTimeout(room.turnTimer);
+    room.turnTimer = null;
+  }
+}
+
+function scheduleTurnTimer(room: Room): void {
+  clearTurnTimer(room);
+  if (room.status !== 'playing' || !room.game || room.game.phase !== 'playing') return;
+  const timerSec = room.game.options.turnTimerSec ?? 0;
+  if (timerSec <= 0) return;
+
+  const current = room.game.players[room.game.currentPlayerIndex];
+  if (current.isBot) return; // bots act via botTimer
+
+  const deadline = room.game.turnStartedAt + timerSec * 1000;
+  const remaining = Math.max(250, deadline - Date.now());
+  const expectedTurn = room.game.turnNumber;
+
+  room.turnTimer = setTimeout(() => {
+    room.turnTimer = null;
+    if (!room.game || room.game.phase !== 'playing') return;
+    if (room.game.turnNumber !== expectedTurn) return;
+    const res = handleTurnTimeout(room.game);
+    if (res.ok) {
+      room.game = res.state;
+      if (room.game.phase === 'finished') {
+        room.status = 'finished';
+      }
+      broadcastRoom(room);
+      scheduleBotStep(room);
+      scheduleTurnTimer(room);
+    }
+  }, remaining);
+}
+
 function scheduleBotStep(room: Room): void {
   clearBotTimer(room);
   if (room.status !== 'playing' || !room.game || room.game.phase !== 'playing') return;
@@ -170,6 +209,7 @@ function scheduleBotStep(room: Room): void {
       broadcastRoom(room);
     }
     scheduleBotStep(room);
+    scheduleTurnTimer(room);
   }, delay);
 }
 
@@ -223,6 +263,7 @@ function detachSocket(ws: WebSocket, permanent = false): void {
     // Keep room alive for 5 mins in case of refresh; clean up if empty permanently
     if (permanent && room.members.filter((m) => !m.isBot).length === 0) {
       clearBotTimer(room);
+      clearTurnTimer(room);
       rooms.delete(room.code);
       return;
     }
@@ -252,6 +293,7 @@ function startRoomGame(room: Room): void {
   room.status = 'playing';
   broadcastRoom(room);
   scheduleBotStep(room);
+  scheduleTurnTimer(room);
 }
 
 // Cleanup stale rooms every 5 minutes
@@ -261,6 +303,7 @@ setInterval(() => {
     const anyHuman = room.members.some((m) => !m.isBot && m.connected);
     if (!anyHuman && now - room.lastActivity > 10 * 60 * 1000) {
       clearBotTimer(room);
+      clearTurnTimer(room);
       rooms.delete(code);
     }
   }
@@ -307,6 +350,7 @@ wss.on('connection', (ws) => {
           stacking: msg.options?.stacking ?? DEFAULT_OPTIONS.stacking,
           startingHandSize: msg.options?.startingHandSize ?? DEFAULT_OPTIONS.startingHandSize,
           botDelayMs: clampBotDelay(msg.options?.botDelayMs ?? DEFAULT_OPTIONS.botDelayMs),
+          turnTimerSec: msg.options?.turnTimerSec ?? DEFAULT_OPTIONS.turnTimerSec,
         },
         maxPlayers: 4,
         members: [
@@ -322,6 +366,7 @@ wss.on('connection', (ws) => {
         ],
         game: null,
         botTimer: null,
+        turnTimer: null,
         lastActivity: Date.now(),
       };
       rooms.set(code, room);
@@ -415,6 +460,7 @@ wss.on('connection', (ws) => {
         stacking: msg.options.stacking ?? room.options.stacking,
         startingHandSize: msg.options.startingHandSize ?? room.options.startingHandSize,
         botDelayMs: clampBotDelay(msg.options.botDelayMs ?? room.options.botDelayMs),
+        turnTimerSec: msg.options.turnTimerSec ?? room.options.turnTimerSec,
       };
       if (typeof msg.maxPlayers === 'number') {
         room.maxPlayers = Math.max(2, Math.min(6, Math.round(msg.maxPlayers)));
@@ -488,6 +534,7 @@ wss.on('connection', (ws) => {
     }
     broadcastRoom(room);
     scheduleBotStep(room);
+    scheduleTurnTimer(room);
   });
 
   ws.on('close', () => {

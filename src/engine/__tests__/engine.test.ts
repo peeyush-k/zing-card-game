@@ -4,6 +4,7 @@ import {
   catchZing,
   createGame,
   drawAction,
+  handleTurnTimeout,
   passTurn,
   playCard,
 } from '../engine.js';
@@ -179,6 +180,27 @@ test('Draw 1 playable card allows pass or play only that card', () => {
   assert.ok(rPass.ok);
   assert.equal(rPass.state.currentPlayerIndex, 1);
   assert.equal(rPass.state.players[0].hand.length, 2);
+});
+
+test('30s turn timeout auto-draws or auto-passes cleanly', () => {
+  let g = createGame(
+    [
+      { id: 'p1', name: 'A', avatar: '😎', isBot: false },
+      { id: 'p2', name: 'B', avatar: '🦊', isBot: false },
+    ],
+    { turnTimerSec: 30 }
+  );
+  assert.equal(g.options.turnTimerSec, 30);
+  g.discardPile = [{ uid: 'top', cardId: 1 }]; // orange
+  g.activeColor = 'orange';
+  g.players[0].hand = [{ uid: 'a1', cardId: 118 }]; // pink
+  g.drawPile = [{ uid: 'd1', cardId: 2 }]; // orange playable card
+
+  const r = handleTurnTimeout(g);
+  assert.ok(r.ok);
+  assert.equal(r.state.currentPlayerIndex, 1);
+  assert.equal(r.state.players[0].hand.length, 2); // auto-drew d1 and passed
+  assert.equal(r.state.drawnCardUid, null);
 });
 
 console.log('All engine tests passed!');

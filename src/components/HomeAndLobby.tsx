@@ -33,12 +33,14 @@ interface HomeScreenProps {
     botCount: number;
     stacking: boolean;
     botDelayMs: number;
+    turnTimerSec: number;
   }) => void;
   onCreateOnline: (config: {
     name: string;
     avatar: string;
     stacking: boolean;
     botDelayMs: number;
+    turnTimerSec: number;
   }) => void;
   onJoinOnline: (config: { name: string; avatar: string; code: string }) => void;
   onOpenRules: () => void;
@@ -65,6 +67,7 @@ export function HomeScreen({
     return Number.isFinite(saved) && saved >= 500 ? saved : 1800;
   });
   const [stacking, setStacking] = useState(true);
+  const [turnTimerSec, setTurnTimerSec] = useState<number>(30);
   const [joinCode, setJoinCode] = useState(initialJoinCode);
 
   const persist = () => {
@@ -171,6 +174,22 @@ export function HomeScreen({
               </span>
             </button>
             <button
+              onClick={() => setTurnTimerSec((t) => (t === 30 ? 0 : 30))}
+              className={`flex items-center justify-between px-4 py-2 rounded-xl border font-bold text-sm transition cursor-pointer ${
+                turnTimerSec > 0
+                  ? 'bg-[#f9c846]/18 border-[#f9c846]/60 text-[#fef3c7]'
+                  : 'bg-white/8 border-white/15 text-[#fdf6e7]/75'
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <Clock className="w-4 h-4" />
+                Turn Timer
+              </span>
+              <span className="text-xs px-2 py-0.5 rounded-full bg-black/30">
+                {turnTimerSec > 0 ? `${turnTimerSec}s` : 'OFF'}
+              </span>
+            </button>
+            <button
               onClick={onOpenRules}
               className="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white/8 hover:bg-white/15 text-xs font-bold transition cursor-pointer"
             >
@@ -249,6 +268,7 @@ export function HomeScreen({
                   botCount,
                   stacking,
                   botDelayMs,
+                  turnTimerSec,
                 });
               }}
               className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#f9c846] to-[#f2631f] text-[#1b0822] font-display font-bold text-lg shadow-lg hover:scale-[1.02] active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer"
@@ -278,6 +298,7 @@ export function HomeScreen({
                     avatar,
                     stacking,
                     botDelayMs,
+                    turnTimerSec,
                   });
                 }}
                 className="w-full py-2.5 rounded-xl bg-[#3682AD] hover:bg-[#4696c4] text-white font-display font-bold text-base shadow-lg transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 mb-3"
@@ -325,7 +346,12 @@ export function HomeScreen({
 
 interface LobbyScreenProps {
   room: RoomSnapshot;
-  onUpdateOptions: (opts: { stacking?: boolean; maxPlayers?: number; botDelayMs?: number }) => void;
+  onUpdateOptions: (opts: {
+    stacking?: boolean;
+    maxPlayers?: number;
+    botDelayMs?: number;
+    turnTimerSec?: number;
+  }) => void;
   onAddBot: () => void;
   onRemovePlayer: (playerId: string) => void;
   onStartGame: () => void;
@@ -499,6 +525,30 @@ export function LobbyScreen({
               ))}
             </div>
           </div>
+          <button
+            disabled={!isHost}
+            onClick={() =>
+              onUpdateOptions({
+                turnTimerSec: (room.options.turnTimerSec ?? 30) > 0 ? 0 : 30,
+              })
+            }
+            className={`sm:col-span-2 flex items-center justify-between px-4 py-2.5 rounded-xl border text-sm font-bold transition ${
+              isHost ? 'cursor-pointer' : 'cursor-default opacity-80'
+            } ${
+              (room.options.turnTimerSec ?? 30) > 0
+                ? 'bg-[#f9c846]/18 border-[#f9c846]/60 text-[#fef3c7]'
+                : 'bg-white/6 border-white/15 text-[#fdf6e7]/80'
+            }`}
+          >
+            <span className="flex items-center gap-2">
+              <Clock className="w-4 h-4 text-[#f9c846]" />
+              Turn Timer (auto-draws on timeout)
+            </span>
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-black/30">
+              {(room.options.turnTimerSec ?? 30) > 0 ? `${room.options.turnTimerSec}s` : 'OFF'}
+            </span>
+          </button>
+
           <div className="sm:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 rounded-xl bg-white/6 border border-white/15 text-sm font-bold">
             <span className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-[#f9c846]" />

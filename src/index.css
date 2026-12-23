@@ -122,6 +122,47 @@
   animation: floatCard 4.5s ease-in-out infinite;
 }
 
+@keyframes counterShockwave {
+  0% { transform: translate(-50%, -50%) scale(0.35); opacity: 0.95; border-width: 10px; }
+  100% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; border-width: 2px; }
+}
+
+@keyframes clashPop {
+  0% { transform: translate(-50%, -50%) scale(0.45) rotate(-4deg); opacity: 0; }
+  16% { transform: translate(-50%, -50%) scale(1.08) rotate(1deg); opacity: 1; }
+  28% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
+  80% { transform: translate(-50%, -50%) scale(1) translateY(-6px); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(0.92) translateY(-28px); opacity: 0; }
+}
+
+@keyframes yourTurnFlash {
+  0% { transform: translate(-50%, -50%) scale(0.7); opacity: 0; }
+  20% { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }
+  75% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(0.94) translateY(-16px); opacity: 0; }
+}
+
+@keyframes dockPulse {
+  0%, 100% { box-shadow: 0 -8px 34px rgba(249, 200, 70, 0.25), inset 0 2px 0 rgba(249, 200, 70, 0.9); }
+  50% { box-shadow: 0 -12px 44px rgba(249, 200, 70, 0.45), inset 0 2px 0 rgba(253, 246, 231, 1); }
+}
+
+.animate-shockwave {
+  animation: counterShockwave 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-clash-pop {
+  animation: clashPop 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-your-turn-flash {
+  animation: yourTurnFlash 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-dock-pulse {
+  animation: dockPulse 1.8s ease-in-out infinite;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

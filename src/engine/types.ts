@@ -32,6 +32,7 @@ export interface GameOptions {
   stacking: boolean;
   startingHandSize: number;
   botDelayMs: number;
+  turnTimerSec: number; // 0 = off, default 30
 }
 
 export interface PlayerState {
@@ -83,9 +84,11 @@ export interface GameState {
   drawnCardUid: string | null; // card drawn this turn (can only play this or pass)
   winnerId: string | null;
   turnNumber: number;
+  turnStartedAt: number;
   lastPlay: {
     playerId: string;
     cardId: number;
+    playedName: string;
     reason: PlayReason;
     chosenColor?: CardColor;
     targetName?: string;
@@ -114,6 +117,8 @@ export interface ClientGameView {
   drawnCardUid: string | null;
   winnerId: string | null;
   turnNumber: number;
+  turnEndsAt: number | null;
+  serverNow: number;
   lastPlay: GameState['lastPlay'];
   log: GameLogEntry[];
 }

@@ -4,6 +4,7 @@ import {
   catchZing,
   createGame,
   drawAction,
+  handleTurnTimeout,
   passTurn,
   playCard,
   toClientView,
@@ -24,10 +25,12 @@ export default function App() {
     botCount: number;
     stacking: boolean;
     botDelayMs: number;
+    turnTimerSec: number;
   } | null>(null);
   const [showRules, setShowRules] = useState(false);
   const online = useOnlineRoom();
   const botTimerRef = useRef<number | null>(null);
+  const soloTurnTimerRef = useRef<number | null>(null);
 
   const initialJoinCode = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
@@ -48,6 +51,7 @@ export default function App() {
       botCount: number;
       stacking: boolean;
       botDelayMs: number;
+      turnTimerSec: number;
     }) => {
       clearBotTimer();
       setSoloConfig(cfg);
@@ -65,6 +69,7 @@ export default function App() {
           stacking: cfg.stacking,
           startingHandSize: 7,
           botDelayMs: cfg.botDelayMs,
+          turnTimerSec: cfg.turnTimerSec,
         })
       );
     },
@@ -116,6 +121,37 @@ export default function App() {
     return clearBotTimer;
   }, [soloState, clearBotTimer]);
 
+  // Solo 30s turn timer for the human player
+  useEffect(() => {
+    if (soloTurnTimerRef.current !== null) {
+      window.clearTimeout(soloTurnTimerRef.current);
+      soloTurnTimerRef.current = null;
+    }
+    if (!soloState || soloState.phase !== 'playing') return;
+    const timerSec = soloState.options.turnTimerSec ?? 0;
+    if (timerSec <= 0) return;
+    const current = soloState.players[soloState.currentPlayerIndex];
+    if (current.isBot) return;
+
+    const deadline = soloState.turnStartedAt + timerSec * 1000;
+    const remaining = Math.max(200, deadline - Date.now());
+    const expectedTurn = soloState.turnNumber;
+
+    soloTurnTimerRef.current = window.setTimeout(() => {
+      setSoloState((prev) => {
+        if (!prev || prev.phase !== 'playing' || prev.turnNumber !== expectedTurn) return prev;
+        return handleTurnTimeout(prev).state;
+      });
+    }, remaining);
+
+    return () => {
+      if (soloTurnTimerRef.current !== null) {
+        window.clearTimeout(soloTurnTimerRef.current);
+        soloTurnTimerRef.current = null;
+      }
+    };
+  }, [soloState]);
+
   // Online Room active view
   if (online.room) {
     if (online.room.status === 'lobby' || !online.room.game) {
@@ -130,6 +166,7 @@ export default function App() {
                 options: {
                   stacking: opts.stacking,
                   botDelayMs: opts.botDelayMs,
+                  turnTimerSec: opts.turnTimerSec,
                 },
                 maxPlayers: opts.maxPlayers,
               })
@@ -215,12 +252,12 @@ export default function App() {
         connecting={online.connecting}
         error={online.error}
         onStartSolo={startSolo}
-        onCreateOnline={({ name, avatar, stacking, botDelayMs }) =>
+        onCreateOnline={({ name, avatar, stacking, botDelayMs, turnTimerSec }) =>
           void online.send({
             type: 'create_room',
             name,
             avatar,
-            options: { stacking, startingHandSize: 7, botDelayMs },
+            options: { stacking, startingHandSize: 7, botDelayMs, turnTimerSec },
           })
         }
         onJoinOnline={({ name, avatar, code }) =>

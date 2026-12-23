@@ -3,12 +3,14 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  Clock,
   Copy,
   Check,
   RotateCcw,
   RotateCw,
   ScrollText,
   Layers,
+  Swords,
   Volume2,
   VolumeX,
   Trophy,
@@ -27,6 +29,7 @@ import {
 import { COLOR_META, type CardColor, type ClientGameView, type PlayReason } from '../engine/types.js';
 import { CardBack, CardZoom } from './CardZoom.js';
 import { ColorPickerModal } from './ColorPickerModal.js';
+import { Confetti } from './Confetti.js';
 import { sound } from '../utils/sound.js';
 import { useIsMobile } from '../utils/useIsMobile.js';
 
@@ -222,10 +225,21 @@ export function GameBoard({
   const [muted, setMuted] = useState(sound.muted);
   const [copied, setCopied] = useState(false);
   const [callout, setCallout] = useState<{ key: number; text: string; color: string } | null>(null);
+  const [counterClash, setCounterClash] = useState<{
+    key: number;
+    attacker: string;
+    defender: string;
+    kind: 'counter' | 'same_name';
+  } | null>(null);
+  const [yourTurnFlash, setYourTurnFlash] = useState<number>(0);
+  const [remainingMs, setRemainingMs] = useState<number | null>(null);
   const [flyingCards, setFlyingCards] = useState<FlyingCardAnim[]>([]);
   const [slamKey, setSlamKey] = useState(0);
 
   const lastLogIdRef = useRef<number>(0);
+  const prevIsMyTurnRef = useRef<boolean>(false);
+  const lastBeepSecRef = useRef<number>(-1);
+  const clockOffsetRef = useRef<number>(0);
   const prevTopUidRef = useRef<string>(view.topCard.uid);
   const prevCountsRef = useRef<Map<string, number>>(
     new Map(view.players.map((p) => [p.id, p.cardCount]))
@@ -315,6 +329,56 @@ export function GameBoard({
     return ordered;
   }, [view.players, meIndex]);
 
+  // Sync client clock offset to serverNow whenever a fresh snapshot arrives
+  useEffect(() => {
+    if (typeof view.serverNow === 'number') {
+      clockOffsetRef.current = view.serverNow - Date.now();
+    }
+  }, [view.serverNow, view.turnNumber]);
+
+  // Live 30s countdown ticker
+  useEffect(() => {
+    if (view.phase !== 'playing' || !view.turnEndsAt) {
+      setRemainingMs(null);
+      return;
+    }
+    const update = () => {
+      const serverNowEst = Date.now() + clockOffsetRef.current;
+      const rem = Math.max(0, view.turnEndsAt! - serverNowEst);
+      setRemainingMs(rem);
+      // Gentle warning tick during the final 5 seconds of YOUR turn
+      const sec = Math.ceil(rem / 1000);
+      if (isMyTurn && sec <= 5 && sec >= 1 && sec !== lastBeepSecRef.current) {
+        lastBeepSecRef.current = sec;
+        sound.tick();
+      }
+    };
+    lastBeepSecRef.current = -1;
+    update();
+    const id = window.setInterval(update, 150);
+    return () => window.clearInterval(id);
+  }, [view.phase, view.turnEndsAt, view.turnNumber, isMyTurn]);
+
+  const timerTotalMs = Math.max(1000, (view.options.turnTimerSec ?? 0) * 1000);
+  const remainingSec = remainingMs !== null ? Math.ceil(remainingMs / 1000) : null;
+  const timerPct =
+    remainingMs !== null ? Math.max(0, Math.min(100, (remainingMs / timerTotalMs) * 100)) : 0;
+  const timerUrgent = remainingSec !== null && remainingSec <= 5;
+  const timerWarn = remainingSec !== null && remainingSec <= 10 && !timerUrgent;
+  const timerBarColor = timerUrgent ? '#ef4444' : timerWarn ? '#f59e0b' : '#f9c846';
+
+  // Trigger unmistakable "YOUR TURN!" flash + chime when turn transitions to you
+  useEffect(() => {
+    if (isMyTurn && !prevIsMyTurnRef.current && view.phase === 'playing') {
+      sound.yourTurn();
+      setYourTurnFlash((k) => k + 1);
+      const t = window.setTimeout(() => setYourTurnFlash(0), 1300);
+      prevIsMyTurnRef.current = isMyTurn;
+      return () => window.clearTimeout(t);
+    }
+    prevIsMyTurnRef.current = isMyTurn;
+  }, [isMyTurn, view.phase]);
+
   // Trigger sound effects & callout banner on new events
   useEffect(() => {
     if (view.log.length === 0) return;
@@ -324,7 +388,24 @@ export function GameBoard({
 
     if (latest.kind === 'counter') {
       sound.counter();
-      setCallout({ key: latest.id, text: 'COUNTERED!', color: '#22c55e' });
+      if (view.lastPlay?.playedName && view.lastPlay?.targetName) {
+        setCounterClash({
+          key: latest.id,
+          attacker: view.lastPlay.playedName,
+          defender: view.lastPlay.targetName,
+          kind: 'counter',
+        });
+      } else {
+        setCallout({ key: latest.id, text: 'COUNTERED!', color: '#22c55e' });
+      }
+    } else if (latest.kind === 'play' && view.lastPlay?.reason === 'same_name' && view.lastPlay.playedName) {
+      sound.counter();
+      setCounterClash({
+        key: latest.id,
+        attacker: view.lastPlay.playedName,
+        defender: view.lastPlay.targetName || view.lastPlay.playedName,
+        kind: 'same_name',
+      });
     } else if (latest.kind === 'zing') {
       sound.zing();
       setCallout({ key: latest.id, text: 'ZING!', color: '#f9c846' });
@@ -356,14 +437,20 @@ export function GameBoard({
     } else if (latest.kind === 'play') {
       sound.playCard();
     }
-  }, [view.log, view.activeColor, view.pendingDraw]);
+  }, [view.log, view.activeColor, view.pendingDraw, view.lastPlay]);
 
-  // Clear callout after animation
+  // Clear callout & counter clash after animation
   useEffect(() => {
     if (!callout) return;
     const t = setTimeout(() => setCallout(null), 1700);
     return () => clearTimeout(t);
   }, [callout]);
+
+  useEffect(() => {
+    if (!counterClash) return;
+    const t = setTimeout(() => setCounterClash(null), 1950);
+    return () => clearTimeout(t);
+  }, [counterClash]);
 
   // Spawn flying card animations when someone plays a card or draws from the deck
   useEffect(() => {
@@ -567,9 +654,20 @@ export function GameBoard({
           </span>
         )}
         {isOppTurn && (
-          <span className="absolute -top-2 right-2 px-1.5 py-0.5 rounded-full bg-[#f9c846] text-[#1b0822] text-[8px] font-extrabold tracking-wider uppercase shadow animate-pulse">
+          <span className="absolute -top-2 right-2 px-1.5 py-0.5 rounded-full bg-[#f9c846] text-[#1b0822] text-[8px] font-extrabold tracking-wider uppercase shadow animate-pulse flex items-center gap-1">
             Turn
+            {remainingSec !== null && <span>{remainingSec}s</span>}
           </span>
+        )}
+
+        {/* Active opponent shrinking timer bar */}
+        {isOppTurn && remainingMs !== null && (
+          <div className="absolute inset-x-2 top-0 h-[3px] rounded-b-full bg-white/10 overflow-hidden">
+            <div
+              className="h-full transition-[width] duration-150 ease-linear"
+              style={{ width: `${timerPct}%`, backgroundColor: timerBarColor }}
+            />
+          </div>
         )}
 
         <div className="flex items-center gap-2 w-full mt-0.5">
@@ -645,7 +743,62 @@ export function GameBoard({
   const currentTurnPlayer = view.players[view.currentPlayerIndex];
 
   return (
-    <div className="zing-table-bg h-[100dvh] w-screen overflow-hidden flex flex-col select-none relative">
+    <div
+      className={`zing-table-bg h-[100dvh] w-screen overflow-hidden flex flex-col select-none relative transition-shadow duration-300 ${
+        isMyTurn ? 'ring-inset ring-[3px] ring-[#f9c846]/70 shadow-[inset_0_0_55px_rgba(249,200,70,0.22)]' : ''
+      }`}
+    >
+      {/* Win Confetti Burst */}
+      <Confetti active={view.phase === 'finished'} />
+
+      {/* Big "YOUR TURN!" flash banner */}
+      {yourTurnFlash > 0 && (
+        <div
+          key={`yt_${yourTurnFlash}`}
+          className="animate-your-turn-flash fixed top-[26%] left-1/2 z-50 pointer-events-none px-7 py-2.5 rounded-2xl bg-gradient-to-r from-[#f9c846] to-[#f2631f] border-2 border-[#fdf6e7] text-[#1b0822] font-display font-bold text-2xl sm:text-3xl tracking-wider shadow-[0_14px_45px_rgba(249,200,70,0.65)] whitespace-nowrap"
+        >
+          ⚡ YOUR TURN!
+        </div>
+      )}
+
+      {/* Big Counter / Twin Clash VFX Overlay */}
+      {counterClash && (
+        <>
+          <div
+            key={`sw_${counterClash.key}`}
+            className="animate-shockwave fixed top-[44%] left-1/2 w-[260px] h-[260px] rounded-full pointer-events-none z-40"
+            style={{
+              borderStyle: 'solid',
+              borderColor: counterClash.kind === 'counter' ? '#4ade80' : '#f9c846',
+              boxShadow:
+                counterClash.kind === 'counter'
+                  ? '0 0 60px rgba(74,222,128,0.85)'
+                  : '0 0 60px rgba(249,200,70,0.85)',
+            }}
+          />
+          <div
+            key={`cl_${counterClash.key}`}
+            className="animate-clash-pop fixed top-[44%] left-1/2 z-50 pointer-events-none flex flex-col items-center px-6 py-3 rounded-3xl border-2 border-[#fdf6e7] shadow-[0_20px_60px_rgba(0,0,0,0.75)] max-w-[92vw]"
+            style={{
+              background:
+                counterClash.kind === 'counter'
+                  ? 'linear-gradient(135deg, #16a34a 0%, #065f46 100%)'
+                  : 'linear-gradient(135deg, #f59e0b 0%, #b45309 100%)',
+            }}
+          >
+            <div className="flex items-center gap-2 font-display font-bold text-2xl sm:text-3xl tracking-wider text-[#fdf6e7]">
+              <Swords className="w-6 h-6 sm:w-7 sm:h-7 text-[#fef08a]" />
+              {counterClash.kind === 'counter' ? 'COUNTERED!' : 'TWIN MATCH!'}
+            </div>
+            <div className="mt-1 flex items-center gap-2 text-xs sm:text-sm font-extrabold text-[#fef9c3] tracking-wide whitespace-nowrap">
+              <span className="bg-black/30 px-2 py-0.5 rounded-lg">{counterClash.attacker}</span>
+              <span className="text-[#fdf6e7]">{counterClash.kind === 'counter' ? 'beats' : '×'}</span>
+              <span className="bg-black/30 px-2 py-0.5 rounded-lg">{counterClash.defender}</span>
+            </div>
+          </div>
+        </>
+      )}
+
       {/* Top HUD Bar */}
       <header className="h-12 md:h-14 shrink-0 px-2.5 md:px-4 flex items-center justify-between gap-2 border-b border-white/10 bg-[#17051e]/75 backdrop-blur-md z-30">
         <div className="flex items-center gap-1.5 md:gap-3 min-w-0">
@@ -803,8 +956,16 @@ export function GameBoard({
                     )}
                     {isOppTurn && !opp.zingVulnerable && (
                       <span className="absolute -top-1.5 right-1.5 px-1.5 py-0.2 rounded-full bg-[#f9c846] text-[#1b0822] text-[8px] font-extrabold uppercase animate-pulse">
-                        Turn
+                        {remainingSec !== null ? `${remainingSec}s` : 'Turn'}
                       </span>
+                    )}
+                    {isOppTurn && remainingMs !== null && (
+                      <div className="absolute inset-x-2 top-0 h-[2.5px] rounded-b-full bg-white/10 overflow-hidden">
+                        <div
+                          className="h-full transition-[width] duration-150 ease-linear"
+                          style={{ width: `${timerPct}%`, backgroundColor: timerBarColor }}
+                        />
+                      </div>
                     )}
                     {isNext && !opp.zingVulnerable && (
                       <span className="absolute -top-1.5 right-1.5 px-1.5 py-0.2 rounded-full bg-[#3682AD] text-white text-[8px] font-extrabold uppercase">
@@ -985,13 +1146,43 @@ export function GameBoard({
             </div>
 
             {/* Mobile Bottom Controls + Touch Hand Fan */}
-            <div className="shrink-0 flex flex-col gap-1 z-20">
+            <div
+              className={`shrink-0 flex flex-col gap-1 z-20 rounded-t-2xl px-1.5 pt-2 transition-all duration-300 relative overflow-hidden ${
+                isMyTurn
+                  ? 'bg-[#2a0c35]/90 animate-dock-pulse'
+                  : 'bg-[#180520]/55 border-t border-white/10'
+              }`}
+            >
+              {/* Shrinking 30s turn timer bar on mobile hand dock */}
+              {isMyTurn && remainingMs !== null && (
+                <div className="absolute inset-x-0 top-0 h-[4px] bg-black/40 overflow-hidden">
+                  <div
+                    className="h-full transition-[width] duration-150 ease-linear"
+                    style={{ width: `${timerPct}%`, backgroundColor: timerBarColor }}
+                  />
+                </div>
+              )}
               <div className="flex items-center justify-between gap-2 px-0.5">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <span className="text-lg">{me.avatar}</span>
                   <div className="leading-tight min-w-0">
-                    <div className="text-xs font-bold flex items-center gap-1.5">
-                      <span>{view.myHand.length} cards</span>
+                    <div className="text-xs font-bold flex items-center gap-1.5 flex-wrap">
+                      {isMyTurn ? (
+                        <span
+                          className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wide ${
+                            timerUrgent
+                              ? 'bg-[#ef4444] text-white animate-pulse'
+                              : 'bg-[#f9c846] text-[#1b0822]'
+                          }`}
+                        >
+                          YOUR TURN
+                          {remainingSec !== null && (
+                            <span className="font-mono">· {remainingSec}s</span>
+                          )}
+                        </span>
+                      ) : (
+                        <span>{view.myHand.length} cards</span>
+                      )}
                       {me.zingCalled && view.myHand.length === 1 && (
                         <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[#f9c846] text-[#1b0822] font-extrabold">
                           SAFE
@@ -1003,12 +1194,12 @@ export function GameBoard({
                         </span>
                       )}
                     </div>
-                    <div className="text-[10px] text-[#fdf6e7]/60 truncate">
+                    <div className="text-[10px] text-[#fdf6e7]/65 truncate">
                       {isMyTurn
                         ? playableMap.size > 0
-                          ? `${playableMap.size} playable`
+                          ? `${playableMap.size} playable · ${view.myHand.length} left`
                           : 'Tap Deck to draw'
-                        : `Waiting...`}
+                        : `Waiting for ${currentTurnPlayer?.name.split(' ')[0]}...`}
                     </div>
                   </div>
                 </div>
@@ -1288,14 +1479,42 @@ export function GameBoard({
           </div>
 
           {/* Bottom Player Hand & Controls */}
-          <div className="shrink-0 pt-1 pb-0.5 flex flex-col items-center gap-1 z-20">
+          <div
+            className={`shrink-0 pt-2 pb-0.5 px-2 -mx-2 rounded-t-3xl flex flex-col items-center gap-1 z-20 relative overflow-hidden transition-all duration-300 ${
+              isMyTurn
+                ? 'bg-gradient-to-t from-[#2a0c35]/95 to-[#3d144d]/75 animate-dock-pulse'
+                : 'bg-[#17051e]/40 border-t border-white/10'
+            }`}
+          >
+            {/* Shrinking 30s turn timer progress bar along top of hand dock */}
+            {isMyTurn && remainingMs !== null && (
+              <div className="absolute inset-x-0 top-0 h-[5px] bg-black/45 overflow-hidden">
+                <div
+                  className="h-full transition-[width] duration-150 ease-linear"
+                  style={{ width: `${timerPct}%`, backgroundColor: timerBarColor }}
+                />
+              </div>
+            )}
+
             {/* Action strip above hand */}
             <div className="w-full max-w-5xl flex items-center justify-between px-2">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <span className="text-xl">{me.avatar}</span>
                 <div>
                   <div className="font-bold text-sm flex items-center gap-2">
                     <span>{me.name} (You)</span>
+                    {isMyTurn && (
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider shadow ${
+                          timerUrgent
+                            ? 'bg-[#ef4444] text-white animate-pulse'
+                            : 'bg-[#f9c846] text-[#1b0822]'
+                        }`}
+                      >
+                        <Clock className="w-3 h-3" />
+                        YOUR TURN{remainingSec !== null ? ` · ${remainingSec}s` : ''}
+                      </span>
+                    )}
                     <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-[#fdf6e7]/80">
                       {view.myHand.length} cards
                     </span>
@@ -1310,10 +1529,10 @@ export function GameBoard({
                       </span>
                     )}
                   </div>
-                  <div className="text-[11px] text-[#fdf6e7]/55">
+                  <div className={`text-[11px] ${isMyTurn ? 'text-[#fef3c7]/85 font-semibold' : 'text-[#fdf6e7]/55'}`}>
                     {isMyTurn
                       ? playableMap.size > 0
-                        ? `${playableMap.size} playable card${playableMap.size > 1 ? 's' : ''} highlighted`
+                        ? `${playableMap.size} playable card${playableMap.size > 1 ? 's' : ''} highlighted — play a card or draw`
                         : view.pendingDraw > 0
                           ? `Click the Draw Pile to draw +${view.pendingDraw}`
                           : 'No match — click the Draw Pile to draw 1'

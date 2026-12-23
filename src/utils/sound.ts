@@ -83,6 +83,15 @@ class ZingSound {
       this.tone(f, 0.26, 'triangle', 0.1, undefined, idx * 0.09);
     });
   }
+
+  yourTurn(): void {
+    this.tone(587, 0.09, 'sine', 0.065, 784);
+    this.tone(880, 0.14, 'triangle', 0.06, undefined, 0.07);
+  }
+
+  tick(): void {
+    this.tone(660, 0.05, 'square', 0.03);
+  }
 }
 
 export const sound = new ZingSound();

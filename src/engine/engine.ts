@@ -20,6 +20,7 @@ export const DEFAULT_OPTIONS: GameOptions = {
   stacking: true,
   startingHandSize: 7,
   botDelayMs: 1800,
+  turnTimerSec: 30,
 };
 
 export interface PlayerSeed {
@@ -108,6 +109,7 @@ export function createGame(
     stacking: options.stacking ?? DEFAULT_OPTIONS.stacking,
     startingHandSize: options.startingHandSize ?? DEFAULT_OPTIONS.startingHandSize,
     botDelayMs: options.botDelayMs ?? DEFAULT_OPTIONS.botDelayMs,
+    turnTimerSec: options.turnTimerSec ?? DEFAULT_OPTIONS.turnTimerSec,
   };
 
   const deck = buildFreshDeck();
@@ -154,6 +156,7 @@ export function createGame(
     drawnCardUid: null,
     winnerId: null,
     turnNumber: 1,
+    turnStartedAt: Date.now(),
     lastPlay: null,
     log: [],
     nextLogId: 1,
@@ -265,6 +268,7 @@ export function playCard(
   state.lastPlay = {
     playerId: player.id,
     cardId: cardDef.id,
+    playedName: cardDef.name,
     reason,
     chosenColor: cardDef.type === 'wild' || cardDef.type === 'wild_draw4' ? chosenColor : undefined,
     targetName: reason === 'counter' || reason === 'same_name' ? topDef.name : undefined,
@@ -418,6 +422,7 @@ export function playCard(
 
   state.currentPlayerIndex = getNextPlayerIndex(state, steps);
   state.turnNumber += 1;
+  state.turnStartedAt = Date.now();
   return { ok: true, state };
 }
 
@@ -447,6 +452,7 @@ export function drawAction(inputState: GameState, playerId: string): ActionResul
     });
     state.currentPlayerIndex = getNextPlayerIndex(state, 1);
     state.turnNumber += 1;
+    state.turnStartedAt = Date.now();
     return { ok: true, state };
   }
 
@@ -464,6 +470,7 @@ export function drawAction(inputState: GameState, playerId: string): ActionResul
     });
     state.currentPlayerIndex = getNextPlayerIndex(state, 1);
     state.turnNumber += 1;
+    state.turnStartedAt = Date.now();
     return { ok: true, state };
   }
 
@@ -490,6 +497,7 @@ export function drawAction(inputState: GameState, playerId: string): ActionResul
     state.drawnCardUid = null;
     state.currentPlayerIndex = getNextPlayerIndex(state, 1);
     state.turnNumber += 1;
+    state.turnStartedAt = Date.now();
   } else {
     addLog(state, {
       actorId: player.id,
@@ -523,7 +531,53 @@ export function passTurn(inputState: GameState, playerId: string): ActionResult 
   });
   state.currentPlayerIndex = getNextPlayerIndex(state, 1);
   state.turnNumber += 1;
+  state.turnStartedAt = Date.now();
   return { ok: true, state };
+}
+
+/**
+ * Resolves a turn timeout: auto-passes if player already drew, otherwise draws (penalty or 1 card).
+ */
+export function handleTurnTimeout(inputState: GameState): ActionResult {
+  if (inputState.phase !== 'playing') {
+    return { ok: false, error: 'Game is over.', state: inputState };
+  }
+  const current = inputState.players[inputState.currentPlayerIndex];
+  if (inputState.drawnCardUid && inputState.pendingDraw === 0) {
+    const res = passTurn(inputState, current.id);
+    if (res.ok) {
+      addLog(res.state, {
+        actorId: current.id,
+        actorName: current.name,
+        text: `ran out of time — auto-passed.`,
+        kind: 'system',
+      });
+    }
+    return res;
+  }
+  const res = drawAction(inputState, current.id);
+  if (res.ok) {
+    // If drawing 1 yielded a playable card, auto-pass so turn doesn't stall
+    if (res.state.drawnCardUid && res.state.pendingDraw === 0) {
+      const passed = passTurn(res.state, current.id);
+      if (passed.ok) {
+        addLog(passed.state, {
+          actorId: current.id,
+          actorName: current.name,
+          text: `ran out of time — auto-drew & passed.`,
+          kind: 'system',
+        });
+      }
+      return passed;
+    }
+    addLog(res.state, {
+      actorId: current.id,
+      actorName: current.name,
+      text: `ran out of time — auto-drew.`,
+      kind: 'system',
+    });
+  }
+  return res;
 }
 
 export function callZing(inputState: GameState, playerId: string): ActionResult {
@@ -585,6 +639,12 @@ export function catchZing(
 export function toClientView(state: GameState, viewerId: string): ClientGameView {
   const viewer = state.players.find((p) => p.id === viewerId);
   const recentDiscard = state.discardPile.slice(-4);
+  const now = Date.now();
+  const timerSec = state.options.turnTimerSec ?? 0;
+  const turnEndsAt =
+    state.phase === 'playing' && timerSec > 0
+      ? state.turnStartedAt + timerSec * 1000
+      : null;
   return {
     phase: state.phase,
     options: state.options,
@@ -611,6 +671,8 @@ export function toClientView(state: GameState, viewerId: string): ClientGameView
     drawnCardUid: state.drawnCardUid,
     winnerId: state.winnerId,
     turnNumber: state.turnNumber,
+    turnEndsAt,
+    serverNow: now,
     lastPlay: state.lastPlay,
     log: state.log,
   };
