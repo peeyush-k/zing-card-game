@@ -16,6 +16,7 @@ import { GameBoard } from './components/GameBoard.js';
 import { HomeScreen, LobbyScreen } from './components/HomeAndLobby.js';
 import { RulesDeckModal } from './components/RulesDeckModal.js';
 import { useOnlineRoom } from './utils/useOnlineRoom.js';
+import { useVoiceChat } from './utils/useVoiceChat.js';
 
 export default function App() {
   const [soloState, setSoloState] = useState<GameState | null>(null);
@@ -30,6 +31,13 @@ export default function App() {
   } | null>(null);
   const [showRules, setShowRules] = useState(false);
   const online = useOnlineRoom();
+  const voice = useVoiceChat({
+    myId: online.room?.myId ?? null,
+    roomCode: online.room?.code ?? null,
+    voicePeers: online.room?.voicePeers ?? [],
+    send: online.send,
+    setVoiceHandlers: online.setVoiceHandlers,
+  });
   const botTimerRef = useRef<number | null>(null);
   const soloTurnTimerRef = useRef<number | null>(null);
 
@@ -162,7 +170,8 @@ export default function App() {
         <>
           <LobbyScreen
             room={online.room}
-            error={online.error}
+            error={online.error || voice.error}
+            voice={voice}
             onUpdateOptions={(opts) =>
               void online.send({
                 type: 'update_options',
@@ -194,6 +203,7 @@ export default function App() {
           view={online.room.game}
           mode="online"
           roomCode={online.room.code}
+          voice={voice}
           isHost={online.room.myId === online.room.hostId}
           onPlayCard={(cardUid: string, chosenColor?: CardColor) =>
             void online.send({ type: 'play_card', cardUid, chosenColor })

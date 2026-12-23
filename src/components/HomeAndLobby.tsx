@@ -17,6 +17,8 @@ import {
 } from 'lucide-react';
 import { AVATAR_CHOICES, type RoomSnapshot } from '../engine/protocol.js';
 import { getCardImageUrl } from '../engine/rules.js';
+import type { VoiceChatController } from '../utils/useVoiceChat.js';
+import { VoiceControls } from './VoiceControls.js';
 
 export const BOT_DELAY_PRESETS = [
   { label: '0.9s', title: 'Fast', ms: 900 },
@@ -448,6 +450,7 @@ export function HomeScreen({
 
 interface LobbyScreenProps {
   room: RoomSnapshot;
+  voice?: VoiceChatController;
   onUpdateOptions: (opts: {
     stacking?: boolean;
     maxPlayers?: number;
@@ -465,6 +468,7 @@ interface LobbyScreenProps {
 
 export function LobbyScreen({
   room,
+  voice,
   onUpdateOptions,
   onAddBot,
   onRemovePlayer,
@@ -502,13 +506,16 @@ export function LobbyScreen({
             Leave
           </button>
           <span className="font-display text-2xl font-bold text-[#f9c846]">Game Lobby</span>
-          <button
-            onClick={onOpenRules}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer transition"
-          >
-            <BookOpen className="w-4 h-4" />
-            Rules
-          </button>
+          <div className="flex items-center gap-1.5">
+            {voice && <VoiceControls voice={voice} compact />}
+            <button
+              onClick={onOpenRules}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer transition"
+            >
+              <BookOpen className="w-4 h-4" />
+              Rules
+            </button>
+          </div>
         </div>
 
         {/* Room Code Card */}
@@ -556,17 +563,35 @@ export function LobbyScreen({
             )}
           </div>
           <div className="grid sm:grid-cols-2 gap-2.5">
-            {room.players.map((p) => (
+            {room.players.map((p) => {
+              const inVoice = room.voicePeers?.includes(p.id);
+              const isSpeaking = voice?.speakingIds.has(p.id);
+              return (
               <div
                 key={p.id}
-                className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/6 border border-white/12"
+                className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/6 border transition ${
+                  isSpeaking
+                    ? 'border-[#4ade80] shadow-[0_0_16px_rgba(74,222,128,0.45)]'
+                    : 'border-white/12'
+                }`}
               >
                 <div className="flex items-center gap-2.5">
-                  <span className="text-2xl">{p.avatar}</span>
+                  <span
+                    className={`text-2xl rounded-full transition ${
+                      isSpeaking ? 'ring-2 ring-[#4ade80]' : ''
+                    }`}
+                  >
+                    {p.avatar}
+                  </span>
                   <div>
                     <div className="text-sm font-bold flex items-center gap-1.5">
                       {p.name}
                       {p.isHost && <Crown className="w-3.5 h-3.5 text-[#f9c846]" />}
+                      {inVoice && (
+                        <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[#22c55e]/25 border border-[#4ade80]/60 text-[#bbf7d0] font-extrabold">
+                          {isSpeaking ? 'SPEAKING' : 'MIC'}
+                        </span>
+                      )}
                     </div>
                     <div className="text-[10px] font-semibold uppercase tracking-wide text-[#fdf6e7]/55">
                       {p.isBot ? 'AI Bot' : p.connected ? 'Online' : 'Reconnecting...'}
@@ -583,7 +608,8 @@ export function LobbyScreen({
                   </button>
                 )}
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 

@@ -32,6 +32,8 @@ import { ColorPickerModal } from './ColorPickerModal.js';
 import { Confetti } from './Confetti.js';
 import { sound } from '../utils/sound.js';
 import { useIsMobile } from '../utils/useIsMobile.js';
+import type { VoiceChatController } from '../utils/useVoiceChat.js';
+import { VoiceControls } from './VoiceControls.js';
 
 interface FlyingCardAnim {
   id: number;
@@ -172,6 +174,7 @@ interface GameBoardProps {
   view: ClientGameView;
   mode: 'solo' | 'online';
   roomCode?: string;
+  voice?: VoiceChatController;
   isHost: boolean;
   onPlayCard: (cardUid: string, chosenColor?: CardColor) => void;
   onDrawCard: () => void;
@@ -206,6 +209,7 @@ export function GameBoard({
   view,
   mode,
   roomCode,
+  voice,
   isHost,
   onPlayCard,
   onDrawCard,
@@ -692,7 +696,15 @@ export function GameBoard({
         )}
 
         <div className="flex items-center gap-2 w-full mt-0.5">
-          <span className="text-2xl leading-none shrink-0">{opp.avatar}</span>
+          <span
+            className={`text-2xl leading-none shrink-0 rounded-full transition ${
+              voice?.speakingIds.has(opp.id)
+                ? 'ring-[3px] ring-[#4ade80] shadow-[0_0_16px_rgba(74,222,128,0.85)]'
+                : ''
+            }`}
+          >
+            {opp.avatar}
+          </span>
           <div className="leading-tight min-w-0">
             <div className="font-bold text-xs flex items-center gap-1">
               <span className="truncate">{opp.name}</span>
@@ -771,6 +783,16 @@ export function GameBoard({
         isMyTurn ? 'ring-inset ring-[3px] ring-[#f9c846]/70 shadow-[inset_0_0_55px_rgba(249,200,70,0.22)]' : ''
       }`}
     >
+      {/* Voice error toast */}
+      {voice?.error && (
+        <div
+          onClick={voice.clearError}
+          className="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-[#ef4444]/95 border border-[#fecaca] text-white text-xs font-bold shadow-xl cursor-pointer"
+        >
+          {voice.error} (tap to dismiss)
+        </div>
+      )}
+
       {/* Win Confetti Burst */}
       <Confetti active={view.phase === 'finished'} />
 
@@ -916,6 +938,7 @@ export function GameBoard({
             <BookOpen className="w-4 h-4 md:w-3.5 md:h-3.5" />
             <span className="hidden md:inline">Rules</span>
           </button>
+          {mode === 'online' && voice && <VoiceControls voice={voice} compact />}
           <button
             onClick={handleToggleMute}
             className="p-2 rounded-xl bg-white/8 hover:bg-white/15 transition cursor-pointer"
@@ -965,7 +988,15 @@ export function GameBoard({
                     }`}
                   >
                     <div className="flex items-center gap-1.5">
-                      <span className="text-lg leading-none">{opp.avatar}</span>
+                      <span
+                        className={`text-lg leading-none rounded-full transition ${
+                          voice?.speakingIds.has(opp.id)
+                            ? 'ring-2 ring-[#4ade80] shadow-[0_0_12px_rgba(74,222,128,0.85)]'
+                            : ''
+                        }`}
+                      >
+                        {opp.avatar}
+                      </span>
                       <div className="leading-tight min-w-0">
                         <div className="text-[11px] font-bold truncate max-w-[66px] flex items-center gap-1">
                           <span className="opacity-55 text-[9px]">#{seatIdx + 1}</span>
@@ -1541,7 +1572,15 @@ export function GameBoard({
             {/* Action strip above hand */}
             <div className="w-full max-w-5xl flex items-center justify-between px-2">
               <div className="flex items-center gap-2.5">
-                <span className="text-xl">{me.avatar}</span>
+                <span
+                  className={`text-xl rounded-full transition ${
+                    voice?.speakingIds.has(view.myId)
+                      ? 'ring-[3px] ring-[#4ade80] shadow-[0_0_14px_rgba(74,222,128,0.85)]'
+                      : ''
+                  }`}
+                >
+                  {me.avatar}
+                </span>
                 <div>
                   <div className="font-bold text-sm flex items-center gap-2">
                     <span>{me.name} (You)</span>

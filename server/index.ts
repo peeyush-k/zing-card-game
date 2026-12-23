@@ -42,6 +42,7 @@ interface Room {
   options: GameOptions;
   maxPlayers: number;
   members: RoomMember[];
+  voicePeers: Set<string>;
   game: GameState | null;
   botTimer: NodeJS.Timeout | null;
   turnTimer: NodeJS.Timeout | null;
@@ -101,6 +102,7 @@ function broadcastRoom(room: Room): void {
       game: room.game ? toClientView(room.game, member.id) : null,
       myId: member.id,
       sessionToken: member.sessionToken,
+      voicePeers: Array.from(room.voicePeers),
     };
     send(member.ws, { type: 'room_state', room: snapshot });
   }
@@ -232,6 +234,15 @@ function addBotToRoom(room: Room): boolean {
   return true;
 }
 
+function removeFromVoice(room: Room, playerId: string): void {
+  if (!room.voicePeers.delete(playerId)) return;
+  for (const m of room.members) {
+    if (!m.isBot && m.ws && m.id !== playerId) {
+      send(m.ws, { type: 'voice_peer_left', playerId });
+    }
+  }
+}
+
 function detachSocket(ws: WebSocket, permanent = false): void {
   const meta = socketMeta.get(ws);
   if (!meta) return;
@@ -241,6 +252,8 @@ function detachSocket(ws: WebSocket, permanent = false): void {
   if (!room) return;
   const member = room.members.find((m) => m.id === meta.playerId);
   if (!member) return;
+
+  removeFromVoice(room, meta.playerId);
 
   if (permanent) {
     room.members = room.members.filter((m) => m.id !== meta.playerId);
@@ -365,6 +378,7 @@ wss.on('connection', (ws) => {
             ws,
           },
         ],
+        voicePeers: new Set<string>(),
         game: null,
         botTimer: null,
         turnTimer: null,
@@ -453,6 +467,33 @@ wss.on('connection', (ws) => {
       return;
     }
 
+    // WebRTC Voice Chat signaling (pure text relay — zero audio flows through the server)
+    if (msg.type === 'voice_join') {
+      room.voicePeers.add(meta.playerId);
+      broadcastRoom(room);
+      return;
+    }
+
+    if (msg.type === 'voice_leave') {
+      removeFromVoice(room, meta.playerId);
+      broadcastRoom(room);
+      return;
+    }
+
+    if (msg.type === 'voice_signal') {
+      const target = room.members.find(
+        (m) => !m.isBot && m.id === msg.toPlayerId && m.connected
+      );
+      if (target && target.ws) {
+        send(target.ws, {
+          type: 'voice_signal',
+          fromPlayerId: meta.playerId,
+          signal: msg.signal,
+        });
+      }
+      return;
+    }
+
     const isHost = meta.playerId === room.hostId;
 
     if (msg.type === 'update_options') {
@@ -490,6 +531,7 @@ wss.on('connection', (ws) => {
         socketMeta.delete(target.ws);
         send(target.ws, { type: 'left_room' });
       }
+      removeFromVoice(room, msg.playerId);
       room.members = room.members.filter((m) => m.id !== msg.playerId);
       broadcastRoom(room);
       return;

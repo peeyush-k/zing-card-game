@@ -9,6 +9,11 @@ export interface LobbyPlayer {
   connected: boolean;
 }
 
+export interface VoiceSignalPayload {
+  sdp?: RTCSessionDescriptionInit;
+  candidate?: RTCIceCandidateInit;
+}
+
 export interface RoomSnapshot {
   code: string;
   status: 'lobby' | 'playing' | 'finished';
@@ -19,6 +24,7 @@ export interface RoomSnapshot {
   game: ClientGameView | null;
   myId: string;
   sessionToken: string;
+  voicePeers: string[];
 }
 
 export type ClientMessage =
@@ -34,10 +40,15 @@ export type ClientMessage =
   | { type: 'draw_card' }
   | { type: 'pass_turn' }
   | { type: 'call_zing' }
-  | { type: 'catch_zing'; targetPlayerId: string };
+  | { type: 'catch_zing'; targetPlayerId: string }
+  | { type: 'voice_join' }
+  | { type: 'voice_leave' }
+  | { type: 'voice_signal'; toPlayerId: string; signal: VoiceSignalPayload };
 
 export type ServerMessage =
   | { type: 'room_state'; room: RoomSnapshot }
+  | { type: 'voice_signal'; fromPlayerId: string; signal: VoiceSignalPayload }
+  | { type: 'voice_peer_left'; playerId: string }
   | { type: 'error'; message: string }
   | { type: 'left_room' };
 

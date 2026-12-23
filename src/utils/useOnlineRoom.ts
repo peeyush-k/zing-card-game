@@ -1,11 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ClientMessage, RoomSnapshot, ServerMessage } from '../engine/protocol.js';
+import type {
+  ClientMessage,
+  RoomSnapshot,
+  ServerMessage,
+  VoiceSignalPayload,
+} from '../engine/protocol.js';
+
+export interface VoiceSignalHandlers {
+  onSignal?: (fromPlayerId: string, signal: VoiceSignalPayload) => void;
+  onPeerLeft?: (playerId: string) => void;
+}
 
 const TOKEN_KEY = 'zing_session_token';
 const ROOM_KEY = 'zing_room_code';
 
 export function useOnlineRoom() {
   const wsRef = useRef<WebSocket | null>(null);
+  const voiceHandlersRef = useRef<VoiceSignalHandlers>({});
   const [connected, setConnected] = useState(false);
   const [room, setRoom] = useState<RoomSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -43,6 +54,10 @@ export function useOnlineRoom() {
             setError(null);
             sessionStorage.setItem(TOKEN_KEY, msg.room.sessionToken);
             sessionStorage.setItem(ROOM_KEY, msg.room.code);
+          } else if (msg.type === 'voice_signal') {
+            voiceHandlersRef.current.onSignal?.(msg.fromPlayerId, msg.signal);
+          } else if (msg.type === 'voice_peer_left') {
+            voiceHandlersRef.current.onPeerLeft?.(msg.playerId);
           } else if (msg.type === 'left_room') {
             setRoom(null);
             sessionStorage.removeItem(TOKEN_KEY);
@@ -104,6 +119,9 @@ export function useOnlineRoom() {
   }, [send]);
 
   const clearError = useCallback(() => setError(null), []);
+  const setVoiceHandlers = useCallback((handlers: VoiceSignalHandlers) => {
+    voiceHandlersRef.current = handlers;
+  }, []);
 
-  return { connected, connecting, room, error, send, clearError };
+  return { connected, connecting, room, error, send, clearError, setVoiceHandlers };
 }
