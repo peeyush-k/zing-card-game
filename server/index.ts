@@ -66,6 +66,10 @@ function makeId(prefix = 'p'): string {
   return `${prefix}_${crypto.randomBytes(6).toString('hex')}`;
 }
 
+function clampBotDelay(ms: number): number {
+  return Math.max(500, Math.min(6000, Math.round(ms)));
+}
+
 function send(ws: WebSocket | null, msg: ServerMessage): void {
   if (ws && ws.readyState === WebSocket.OPEN) {
     ws.send(JSON.stringify(msg));
@@ -118,7 +122,10 @@ function scheduleBotStep(room: Room): void {
 
   if (!needsBotAction) return;
 
-  const delay = current.isBot ? 950 + Math.random() * 550 : 1800 + Math.random() * 900;
+  const baseDelay = room.options.botDelayMs ?? DEFAULT_OPTIONS.botDelayMs;
+  const delay = current.isBot
+    ? Math.max(400, baseDelay + Math.round((Math.random() - 0.5) * 350))
+    : Math.max(1800, baseDelay + 900 + Math.round(Math.random() * 600));
 
   room.botTimer = setTimeout(() => {
     room.botTimer = null;
@@ -299,6 +306,7 @@ wss.on('connection', (ws) => {
         options: {
           stacking: msg.options?.stacking ?? DEFAULT_OPTIONS.stacking,
           startingHandSize: msg.options?.startingHandSize ?? DEFAULT_OPTIONS.startingHandSize,
+          botDelayMs: clampBotDelay(msg.options?.botDelayMs ?? DEFAULT_OPTIONS.botDelayMs),
         },
         maxPlayers: 4,
         members: [
@@ -406,6 +414,7 @@ wss.on('connection', (ws) => {
       room.options = {
         stacking: msg.options.stacking ?? room.options.stacking,
         startingHandSize: msg.options.startingHandSize ?? room.options.startingHandSize,
+        botDelayMs: clampBotDelay(msg.options.botDelayMs ?? room.options.botDelayMs),
       };
       if (typeof msg.maxPlayers === 'number') {
         room.maxPlayers = Math.max(2, Math.min(6, Math.round(msg.maxPlayers)));

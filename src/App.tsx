@@ -23,6 +23,7 @@ export default function App() {
     avatar: string;
     botCount: number;
     stacking: boolean;
+    botDelayMs: number;
   } | null>(null);
   const [showRules, setShowRules] = useState(false);
   const online = useOnlineRoom();
@@ -41,7 +42,13 @@ export default function App() {
   }, []);
 
   const startSolo = useCallback(
-    (cfg: { name: string; avatar: string; botCount: number; stacking: boolean }) => {
+    (cfg: {
+      name: string;
+      avatar: string;
+      botCount: number;
+      stacking: boolean;
+      botDelayMs: number;
+    }) => {
       clearBotTimer();
       setSoloConfig(cfg);
       const seeds = [
@@ -53,7 +60,13 @@ export default function App() {
           isBot: true,
         })),
       ];
-      setSoloState(createGame(seeds, { stacking: cfg.stacking, startingHandSize: 7 }));
+      setSoloState(
+        createGame(seeds, {
+          stacking: cfg.stacking,
+          startingHandSize: 7,
+          botDelayMs: cfg.botDelayMs,
+        })
+      );
     },
     [clearBotTimer]
   );
@@ -67,7 +80,10 @@ export default function App() {
     const anyVulnerable = soloState.players.some((p) => p.zingVulnerable);
     if (!current.isBot && !anyVulnerable) return;
 
-    const delay = current.isBot ? 900 + Math.random() * 500 : 2100 + Math.random() * 800;
+    const baseDelay = soloState.options.botDelayMs ?? 1800;
+    const delay = current.isBot
+      ? Math.max(400, baseDelay + Math.round((Math.random() - 0.5) * 350))
+      : Math.max(1800, baseDelay + 900 + Math.round(Math.random() * 600));
     botTimerRef.current = window.setTimeout(() => {
       setSoloState((prev) => {
         if (!prev || prev.phase !== 'playing') return prev;
@@ -111,7 +127,10 @@ export default function App() {
             onUpdateOptions={(opts) =>
               void online.send({
                 type: 'update_options',
-                options: { stacking: opts.stacking },
+                options: {
+                  stacking: opts.stacking,
+                  botDelayMs: opts.botDelayMs,
+                },
                 maxPlayers: opts.maxPlayers,
               })
             }
@@ -196,12 +215,12 @@ export default function App() {
         connecting={online.connecting}
         error={online.error}
         onStartSolo={startSolo}
-        onCreateOnline={({ name, avatar, stacking }) =>
+        onCreateOnline={({ name, avatar, stacking, botDelayMs }) =>
           void online.send({
             type: 'create_room',
             name,
             avatar,
-            options: { stacking, startingHandSize: 7 },
+            options: { stacking, startingHandSize: 7, botDelayMs },
           })
         }
         onJoinOnline={({ name, avatar, code }) =>

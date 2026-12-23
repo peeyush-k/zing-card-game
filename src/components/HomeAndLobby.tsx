@@ -3,6 +3,7 @@ import {
   Bot,
   BookOpen,
   Check,
+  Clock,
   Copy,
   Crown,
   Layers,
@@ -17,10 +18,28 @@ import {
 import { AVATAR_CHOICES, type RoomSnapshot } from '../engine/protocol.js';
 import { getCardImageUrl } from '../engine/rules.js';
 
+export const BOT_DELAY_PRESETS = [
+  { label: '0.9s', title: 'Fast', ms: 900 },
+  { label: '1.8s', title: 'Normal', ms: 1800 },
+  { label: '3s', title: 'Relaxed', ms: 3000 },
+  { label: '4.5s', title: 'Slow', ms: 4500 },
+] as const;
+
 interface HomeScreenProps {
   initialJoinCode?: string;
-  onStartSolo: (config: { name: string; avatar: string; botCount: number; stacking: boolean }) => void;
-  onCreateOnline: (config: { name: string; avatar: string; stacking: boolean }) => void;
+  onStartSolo: (config: {
+    name: string;
+    avatar: string;
+    botCount: number;
+    stacking: boolean;
+    botDelayMs: number;
+  }) => void;
+  onCreateOnline: (config: {
+    name: string;
+    avatar: string;
+    stacking: boolean;
+    botDelayMs: number;
+  }) => void;
   onJoinOnline: (config: { name: string; avatar: string; code: string }) => void;
   onOpenRules: () => void;
   connecting: boolean;
@@ -41,12 +60,17 @@ export function HomeScreen({
   const [name, setName] = useState(() => localStorage.getItem('zing_name') || 'Player');
   const [avatar, setAvatar] = useState(() => localStorage.getItem('zing_avatar') || '😎');
   const [botCount, setBotCount] = useState(3);
+  const [botDelayMs, setBotDelayMs] = useState<number>(() => {
+    const saved = Number(localStorage.getItem('zing_bot_delay'));
+    return Number.isFinite(saved) && saved >= 500 ? saved : 1800;
+  });
   const [stacking, setStacking] = useState(true);
   const [joinCode, setJoinCode] = useState(initialJoinCode);
 
   const persist = () => {
     localStorage.setItem('zing_name', name.trim() || 'Player');
     localStorage.setItem('zing_avatar', avatar);
+    localStorage.setItem('zing_bot_delay', String(botDelayMs));
   };
 
   return (
@@ -178,7 +202,7 @@ export function HomeScreen({
               <label className="text-[11px] font-bold uppercase tracking-wider text-[#fdf6e7]/60">
                 Number of Bots: <span className="text-[#f9c846]">{botCount}</span>
               </label>
-              <div className="flex gap-1.5 mt-1.5 mb-4">
+              <div className="flex gap-1.5 mt-1.5 mb-3">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button
                     key={n}
@@ -193,12 +217,39 @@ export function HomeScreen({
                   </button>
                 ))}
               </div>
+
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[#fdf6e7]/60 flex items-center gap-1">
+                <Clock className="w-3 h-3 text-[#f9c846]" />
+                Bot Turn Delay: <span className="text-[#f9c846]">{(botDelayMs / 1000).toFixed(1)}s</span>
+              </label>
+              <div className="flex gap-1.5 mt-1.5 mb-4">
+                {BOT_DELAY_PRESETS.map((p) => (
+                  <button
+                    key={p.ms}
+                    onClick={() => setBotDelayMs(p.ms)}
+                    title={p.title}
+                    className={`flex-1 py-1.5 rounded-lg text-xs font-bold border cursor-pointer transition ${
+                      botDelayMs === p.ms
+                        ? 'bg-[#6EC299] text-[#052e16] border-[#6EC299]'
+                        : 'bg-white/8 border-white/10 hover:bg-white/15 text-[#fdf6e7]/85'
+                    }`}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <button
               onClick={() => {
                 persist();
-                onStartSolo({ name: name.trim() || 'Player', avatar, botCount, stacking });
+                onStartSolo({
+                  name: name.trim() || 'Player',
+                  avatar,
+                  botCount,
+                  stacking,
+                  botDelayMs,
+                });
               }}
               className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#f9c846] to-[#f2631f] text-[#1b0822] font-display font-bold text-lg shadow-lg hover:scale-[1.02] active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer"
             >
@@ -222,7 +273,12 @@ export function HomeScreen({
                 disabled={connecting}
                 onClick={() => {
                   persist();
-                  onCreateOnline({ name: name.trim() || 'Player', avatar, stacking });
+                  onCreateOnline({
+                    name: name.trim() || 'Player',
+                    avatar,
+                    stacking,
+                    botDelayMs,
+                  });
                 }}
                 className="w-full py-2.5 rounded-xl bg-[#3682AD] hover:bg-[#4696c4] text-white font-display font-bold text-base shadow-lg transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 mb-3"
               >
@@ -269,7 +325,7 @@ export function HomeScreen({
 
 interface LobbyScreenProps {
   room: RoomSnapshot;
-  onUpdateOptions: (opts: { stacking?: boolean; maxPlayers?: number }) => void;
+  onUpdateOptions: (opts: { stacking?: boolean; maxPlayers?: number; botDelayMs?: number }) => void;
   onAddBot: () => void;
   onRemovePlayer: (playerId: string) => void;
   onStartGame: () => void;
@@ -439,6 +495,32 @@ export function LobbyScreen({
                   } ${isHost ? 'cursor-pointer' : 'cursor-default'}`}
                 >
                   {n}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="sm:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 rounded-xl bg-white/6 border border-white/15 text-sm font-bold">
+            <span className="flex items-center gap-2">
+              <Clock className="w-4 h-4 text-[#f9c846]" />
+              Bot Turn Delay
+              <span className="text-[11px] font-semibold text-[#fdf6e7]/55">
+                ({((room.options.botDelayMs ?? 1800) / 1000).toFixed(1)}s per move)
+              </span>
+            </span>
+            <div className="flex gap-1.5">
+              {BOT_DELAY_PRESETS.map((p) => (
+                <button
+                  key={p.ms}
+                  disabled={!isHost}
+                  onClick={() => onUpdateOptions({ botDelayMs: p.ms })}
+                  title={p.title}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
+                    (room.options.botDelayMs ?? 1800) === p.ms
+                      ? 'bg-[#6EC299] text-[#052e16]'
+                      : 'bg-white/10 hover:bg-white/20 text-[#fdf6e7]/85'
+                  } ${isHost ? 'cursor-pointer' : 'cursor-default'}`}
+                >
+                  {p.title} ({p.label})
                 </button>
               ))}
             </div>

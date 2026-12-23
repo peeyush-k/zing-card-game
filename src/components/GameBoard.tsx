@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   BookOpen,
   Copy,
   Check,
@@ -25,6 +26,136 @@ import { COLOR_META, type CardColor, type ClientGameView, type PlayReason } from
 import { CardBack, CardZoom } from './CardZoom.js';
 import { ColorPickerModal } from './ColorPickerModal.js';
 import { sound } from '../utils/sound.js';
+
+interface FlyingCardAnim {
+  id: number;
+  kind: 'play' | 'draw';
+  cardId?: number;
+  fromX: number;
+  fromY: number;
+  fromW: number;
+  fromH: number;
+  fromRot: number;
+  toX: number;
+  toY: number;
+  toW: number;
+  toH: number;
+  toRot: number;
+  delayMs: number;
+  durationMs: number;
+  active: boolean;
+}
+
+function FlyingCard({ anim }: { anim: FlyingCardAnim }) {
+  const x = anim.active ? anim.toX : anim.fromX;
+  const y = anim.active ? anim.toY : anim.fromY;
+  const w = anim.active ? anim.toW : anim.fromW;
+  const h = anim.active ? anim.toH : anim.fromH;
+  const rot = anim.active ? anim.toRot : anim.fromRot;
+  const opacity = anim.active && anim.kind === 'draw' ? 0.18 : 1;
+
+  return (
+    <div
+      className="fixed top-0 left-0 pointer-events-none z-50 rounded-2xl shadow-[0_22px_50px_rgba(0,0,0,0.65)]"
+      style={{
+        transform: `translate(${x}px, ${y}px) rotate(${rot}deg)`,
+        width: `${w}px`,
+        height: `${h}px`,
+        opacity,
+        transition: `transform ${anim.durationMs}ms cubic-bezier(0.22, 1, 0.36, 1) ${anim.delayMs}ms, width ${anim.durationMs}ms cubic-bezier(0.22, 1, 0.36, 1) ${anim.delayMs}ms, height ${anim.durationMs}ms cubic-bezier(0.22, 1, 0.36, 1) ${anim.delayMs}ms, opacity ${anim.durationMs}ms ease ${anim.delayMs}ms`,
+        willChange: 'transform, width, height, opacity',
+      }}
+    >
+      {anim.kind === 'play' && anim.cardId !== undefined ? (
+        <img
+          src={getCardImageUrl(anim.cardId, 'md')}
+          alt=""
+          className="w-full h-full object-cover rounded-2xl border-2 border-[#fdf6e7]"
+          draggable={false}
+        />
+      ) : (
+        <CardBack className="w-full h-full" />
+      )}
+    </div>
+  );
+}
+
+interface CircularLightArrowsProps {
+  direction: 1 | -1;
+  color: string;
+  glow: string;
+}
+
+function CircularLightArrows({ direction, color, glow }: CircularLightArrowsProps) {
+  // 4 sweeping curved arrow arcs arranged cleanly in a circle around the center card.
+  // Each arc spans 62 degrees with a bold glowing chevron arrowhead pointing in the turn direction.
+  const radius = 212;
+  const cx = 250;
+  const cy = 250;
+  const polar = (deg: number, r = radius) => {
+    const rad = ((deg - 90) * Math.PI) / 180;
+    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+  };
+
+  const arcStarts = [18, 108, 198, 288];
+  const sweep = 56;
+
+  return (
+    <svg
+      viewBox="0 0 500 500"
+      className={`absolute h-[min(64vh,520px)] aspect-square pointer-events-none select-none z-0 ${
+        direction === 1 ? 'animate-spin-cw-slow' : 'animate-spin-ccw-slow'
+      }`}
+      style={{ filter: `drop-shadow(0 0 12px ${glow})` }}
+    >
+      {/* Flowing dashed light track */}
+      <circle
+        cx={cx}
+        cy={cy}
+        r={radius - 14}
+        fill="none"
+        stroke={color}
+        strokeWidth="3"
+        strokeOpacity="0.45"
+        strokeDasharray="10 14"
+        strokeLinecap="round"
+        className={direction === 1 ? 'animate-light-flow' : 'animate-light-flow-rev'}
+      />
+
+      {/* 4 bold glowing curved direction arrows */}
+      {arcStarts.map((startDeg, idx) => {
+        const endDeg = startDeg + sweep;
+        const p1 = polar(startDeg);
+        const p2 = polar(endDeg);
+        // Arrowhead sits at endDeg for clockwise, startDeg for counter-clockwise
+        const tipDeg = direction === 1 ? endDeg + 6 : startDeg - 6;
+        const baseDeg = direction === 1 ? endDeg - 4 : startDeg + 4;
+        const tip = polar(tipDeg, radius);
+        const bLeft = polar(baseDeg, radius - 11);
+        const bRight = polar(baseDeg, radius + 11);
+
+        return (
+          <g key={idx}>
+            <path
+              d={`M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} A ${radius} ${radius} 0 0 1 ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`}
+              fill="none"
+              stroke={color}
+              strokeWidth="6"
+              strokeLinecap="round"
+              strokeOpacity="0.82"
+            />
+            <polygon
+              points={`${tip.x.toFixed(1)},${tip.y.toFixed(1)} ${bLeft.x.toFixed(1)},${bLeft.y.toFixed(1)} ${bRight.x.toFixed(1)},${bRight.y.toFixed(1)}`}
+              fill="#fdf6e7"
+              stroke={color}
+              strokeWidth="2"
+            />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
 
 interface GameBoardProps {
   view: ClientGameView;
@@ -81,11 +212,31 @@ export function GameBoard({
   const [muted, setMuted] = useState(sound.muted);
   const [copied, setCopied] = useState(false);
   const [callout, setCallout] = useState<{ key: number; text: string; color: string } | null>(null);
+  const [flyingCards, setFlyingCards] = useState<FlyingCardAnim[]>([]);
+  const [slamKey, setSlamKey] = useState(0);
+
   const lastLogIdRef = useRef<number>(0);
+  const prevTopUidRef = useRef<string>(view.topCard.uid);
+  const prevCountsRef = useRef<Map<string, number>>(
+    new Map(view.players.map((p) => [p.id, p.cardCount]))
+  );
+  const animIdRef = useRef<number>(1);
+  const discardRef = useRef<HTMLDivElement | null>(null);
+  const drawPileRef = useRef<HTMLButtonElement | null>(null);
+  const playerRefs = useRef<Record<string, HTMLElement | null>>({});
+  const lastClickedCardRef = useRef<{ x: number; y: number; w: number; h: number } | null>(null);
 
   const meIndex = view.players.findIndex((p) => p.id === view.myId);
   const me = view.players[meIndex] ?? view.players[0];
   const isMyTurn = view.phase === 'playing' && view.players[view.currentPlayerIndex]?.id === view.myId;
+  const nextTurnPlayerId =
+    view.phase === 'playing'
+      ? view.players[
+          (((view.currentPlayerIndex + view.direction) % view.players.length) +
+            view.players.length) %
+            view.players.length
+        ]?.id
+      : null;
   const activeColorMeta = COLOR_META[view.activeColor];
   const topDef = getCardDef(view.topCard.cardId);
 
@@ -204,9 +355,121 @@ export function GameBoard({
     return () => clearTimeout(t);
   }, [callout]);
 
-  const handleCardClick = (uid: string, cardId: number) => {
+  // Spawn flying card animations when someone plays a card or draws from the deck
+  useEffect(() => {
+    const newAnims: FlyingCardAnim[] = [];
+    const discardRect = discardRef.current?.getBoundingClientRect();
+    const drawRect = drawPileRef.current?.getBoundingClientRect();
+
+    // 1. Played card flying from actor seat (or clicked hand card) -> center discard card
+    if (view.topCard.uid !== prevTopUidRef.current) {
+      prevTopUidRef.current = view.topCard.uid;
+      if (discardRect && view.lastPlay) {
+        const actorId = view.lastPlay.playerId;
+        let fromRect: { x: number; y: number; w: number; h: number } | null = null;
+        if (actorId === view.myId && lastClickedCardRef.current) {
+          fromRect = lastClickedCardRef.current;
+          lastClickedCardRef.current = null;
+        } else {
+          const el = playerRefs.current[actorId];
+          if (el) {
+            const r = el.getBoundingClientRect();
+            fromRect = {
+              x: r.left + r.width / 2 - 54,
+              y: r.top + r.height / 2 - 74,
+              w: 108,
+              h: 147,
+            };
+          }
+        }
+        if (fromRect) {
+          const fromRot = actorId === view.myId ? -8 : fromRect.x < discardRect.left ? -18 : 18;
+          newAnims.push({
+            id: animIdRef.current++,
+            kind: 'play',
+            cardId: view.topCard.cardId,
+            fromX: fromRect.x,
+            fromY: fromRect.y,
+            fromW: fromRect.w,
+            fromH: fromRect.h,
+            fromRot,
+            toX: discardRect.left,
+            toY: discardRect.top,
+            toW: discardRect.width,
+            toH: discardRect.height,
+            toRot: 0,
+            delayMs: 0,
+            durationMs: 460,
+            active: false,
+          });
+          setSlamKey((k) => k + 1);
+        }
+      }
+    }
+
+    // 2. Drawn card(s) flying from top-left draw pile -> player seat
+    if (drawRect) {
+      for (const p of view.players) {
+        const prevCount = prevCountsRef.current.get(p.id) ?? p.cardCount;
+        const delta = p.cardCount - prevCount;
+        if (delta > 0) {
+          const el = playerRefs.current[p.id];
+          if (el) {
+            const r = el.getBoundingClientRect();
+            const burst = Math.min(delta, 4);
+            for (let i = 0; i < burst; i++) {
+              newAnims.push({
+                id: animIdRef.current++,
+                kind: 'draw',
+                fromX: drawRect.left,
+                fromY: drawRect.top,
+                fromW: drawRect.width,
+                fromH: drawRect.height,
+                fromRot: -6 + i * 3,
+                toX: r.left + r.width / 2 - 42 + (i - 1) * 14,
+                toY: r.top + r.height / 2 - 58,
+                toW: 84,
+                toH: 114,
+                toRot: -12 + i * 8,
+                delayMs: i * 95,
+                durationMs: 440,
+                active: false,
+              });
+            }
+          }
+        }
+      }
+    }
+
+    prevCountsRef.current = new Map(view.players.map((p) => [p.id, p.cardCount]));
+
+    if (newAnims.length > 0) {
+      const ids = new Set(newAnims.map((a) => a.id));
+      setFlyingCards((prev) => [...prev, ...newAnims]);
+      // Trigger CSS transition on next frame
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setFlyingCards((prev) =>
+            prev.map((a) => (ids.has(a.id) ? { ...a, active: true } : a))
+          );
+        });
+      });
+      // Clean up after longest flight finishes
+      const maxEnd = Math.max(...newAnims.map((a) => a.delayMs + a.durationMs)) + 80;
+      const cleanup = window.setTimeout(() => {
+        setFlyingCards((prev) => prev.filter((a) => !ids.has(a.id)));
+      }, maxEnd);
+      return () => window.clearTimeout(cleanup);
+    }
+  }, [view.topCard.uid, view.topCard.cardId, view.players, view.lastPlay, view.myId]);
+
+  const handleCardClick = (uid: string, cardId: number, el?: HTMLElement | null) => {
     if (!isMyTurn) return;
     if (!playableMap.has(uid)) return;
+    if (el) {
+      const r = el.getBoundingClientRect();
+      lastClickedCardRef.current = { x: r.left, y: r.top, w: r.width, h: r.height };
+    }
     const def = getCardDef(cardId);
     if (def.type === 'wild' || def.type === 'wild_draw4') {
       setPendingWildUid(uid);
@@ -244,32 +507,62 @@ export function GameBoard({
     setTimeout(() => setCopied(false), 1500);
   };
 
-  // Split opponents between left and right sides to maximize center vertical space.
-  // Draw pile lives in the top-left corner, so when there's an odd count, give the extra seat to the right.
+  // True clockwise circle around the screen starting from YOU (bottom):
+  //   You (bottom) -> Left side (bottom to top) -> Right side (top to bottom) -> Back to You!
+  // So when direction === 1 (clockwise), play visibly flows around the table in a circle.
   const { leftOpponents, rightOpponents } = useMemo(() => {
-    const left: typeof opponents = [];
-    const right: typeof opponents = [];
-    opponents.forEach((opp, idx) => {
-      if (idx % 2 === 1) left.push(opp);
-      else right.push(opp);
-    });
+    const n = opponents.length;
+    if (n === 1) return { leftOpponents: [], rightOpponents: [opponents[0]] };
+    const leftCount = Math.floor(n / 2);
+    // First half goes UP the left rail (reverse order so seat #2 sits closest to bottom-left)
+    const left = opponents.slice(0, leftCount).reverse();
+    // Second half goes DOWN the right rail back to you
+    const right = opponents.slice(leftCount);
     return { leftOpponents: left, rightOpponents: right };
   }, [opponents]);
 
   const renderOpponentCard = (opp: (typeof opponents)[number]) => {
-    const isOppTurn =
-      view.phase === 'playing' &&
-      view.players[view.currentPlayerIndex]?.id === opp.id;
+    const seatIdx = view.players.findIndex((p) => p.id === opp.id);
+    const isOppTurn = view.phase === 'playing' && seatIdx === view.currentPlayerIndex;
+    const isNext = view.phase === 'playing' && opp.id === nextTurnPlayerId && !isOppTurn;
     return (
       <div
         key={opp.id}
+        ref={(el) => {
+          playerRefs.current[opp.id] = el;
+        }}
         className={`relative flex flex-col items-center rounded-2xl px-3 py-2.5 border transition-all duration-300 w-full ${
           isOppTurn
-            ? 'bg-[#3d1249]/95 border-[#f9c846] shadow-[0_0_24px_rgba(249,200,70,0.35)] scale-[1.03]'
-            : 'bg-[#250b2e]/80 border-white/12'
+            ? 'bg-[#3d1249]/95 border-[#f9c846] shadow-[0_0_26px_rgba(249,200,70,0.45)] scale-[1.04]'
+            : isNext
+              ? 'bg-[#2a0e36]/85 border-[#6BB8E4]/55'
+              : 'bg-[#250b2e]/80 border-white/12'
         }`}
       >
-        <div className="flex items-center gap-2 w-full">
+        {/* Seat number badge */}
+        <span
+          className={`absolute -top-2 -left-2 w-5 h-5 rounded-full text-[10px] font-extrabold flex items-center justify-center border border-[#1b0822] shadow ${
+            isOppTurn
+              ? 'bg-[#f9c846] text-[#1b0822]'
+              : 'bg-[#3c0739] text-[#fdf6e7]/85 border-white/25'
+          }`}
+          title={`Seat #${seatIdx + 1}`}
+        >
+          {seatIdx + 1}
+        </span>
+
+        {isNext && (
+          <span className="absolute -top-2 right-2 px-1.5 py-0.5 rounded-full bg-[#3682AD] text-white text-[8px] font-extrabold tracking-wider uppercase shadow">
+            Next
+          </span>
+        )}
+        {isOppTurn && (
+          <span className="absolute -top-2 right-2 px-1.5 py-0.5 rounded-full bg-[#f9c846] text-[#1b0822] text-[8px] font-extrabold tracking-wider uppercase shadow animate-pulse">
+            Turn
+          </span>
+        )}
+
+        <div className="flex items-center gap-2 w-full mt-0.5">
           <span className="text-2xl leading-none shrink-0">{opp.avatar}</span>
           <div className="leading-tight min-w-0">
             <div className="font-bold text-xs flex items-center gap-1">
@@ -312,7 +605,7 @@ export function GameBoard({
 
         {/* ZING status badges */}
         {opp.zingCalled && opp.cardCount === 1 && (
-          <span className="absolute -top-2 -right-1.5 px-2 py-0.5 rounded-full bg-[#f9c846] text-[#1b0822] text-[9px] font-extrabold shadow border border-[#1b0822]">
+          <span className="absolute -bottom-2 -right-1.5 px-2 py-0.5 rounded-full bg-[#f9c846] text-[#1b0822] text-[9px] font-extrabold shadow border border-[#1b0822]">
             ZING!
           </span>
         )}
@@ -376,8 +669,36 @@ export function GameBoard({
             ) : (
               <RotateCcw className="w-3.5 h-3.5 text-[#FFA4B3]" />
             )}
-            {view.direction === 1 ? 'Clockwise' : 'Counter-Clockwise'}
+            {view.direction === 1 ? 'CW' : 'CCW'}
           </span>
+        </div>
+
+        {/* Clear Turn Order Strip in Top Center */}
+        <div className="hidden xl:flex items-center gap-1 px-3 py-1 rounded-full bg-white/6 border border-white/10 max-w-[42%]">
+          {view.players.map((p, idx) => {
+            const isCur = idx === view.currentPlayerIndex;
+            const label = p.id === view.myId ? 'You' : p.name.split(' ')[0];
+            return (
+              <div key={p.id} className="flex items-center gap-1">
+                <span
+                  className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold transition ${
+                    isCur
+                      ? 'bg-[#f9c846] text-[#1b0822] shadow'
+                      : 'text-[#fdf6e7]/70'
+                  }`}
+                >
+                  <span className="opacity-65 text-[9px]">{idx + 1}</span>
+                  <span className="truncate max-w-[68px]">{label}</span>
+                </span>
+                {idx < view.players.length - 1 &&
+                  (view.direction === 1 ? (
+                    <ArrowRight className="w-3 h-3 text-[#6EC299]/80 shrink-0" />
+                  ) : (
+                    <ArrowLeft className="w-3 h-3 text-[#FFA4B3]/80 shrink-0" />
+                  ))}
+              </div>
+            );
+          })}
         </div>
 
         <div className="flex items-center gap-2">
@@ -435,6 +756,7 @@ export function GameBoard({
               {/* Corner Draw Pile */}
               <div className="flex flex-col items-center gap-1.5 rounded-2xl bg-[#190521]/65 border border-white/10 p-2.5">
                 <button
+                  ref={drawPileRef}
                   onClick={onDrawCard}
                   disabled={!isMyTurn || (Boolean(view.drawnCardUid) && view.pendingDraw === 0)}
                   className={`relative transition-all duration-200 group ${
@@ -483,12 +805,11 @@ export function GameBoard({
 
             {/* CENTER STAGE: Giant Discard Card + Counter Chips */}
             <div className="flex-1 min-w-0 min-h-0 flex flex-col items-center justify-center relative py-1">
-              {/* Spinning direction halo */}
-              <div
-                className={`absolute h-[min(56vh,460px)] aspect-square rounded-full border-2 border-dashed pointer-events-none opacity-20 ${
-                  view.direction === 1 ? 'animate-spin-cw' : 'animate-spin-ccw'
-                }`}
-                style={{ borderColor: activeColorMeta.light }}
+              {/* Glowing Circular Light Arrows Orbiting Center Card */}
+              <CircularLightArrows
+                direction={view.direction}
+                color={activeColorMeta.light}
+                glow={activeColorMeta.glow}
               />
 
               {/* Floating Action Callout */}
@@ -513,7 +834,11 @@ export function GameBoard({
                 }}
               >
                 <div
-                  className="relative h-[min(52vh,440px)] min-h-[240px] aspect-[827/1127] rounded-[22px] border-[4px] p-1 bg-[#1b0822]/45 transition-colors duration-300"
+                  ref={discardRef}
+                  key={slamKey}
+                  className={`relative h-[min(52vh,440px)] min-h-[240px] aspect-[827/1127] rounded-[22px] border-[4px] p-1 bg-[#1b0822]/45 transition-colors duration-300 ${
+                    slamKey > 0 ? 'animate-card-slam' : ''
+                  }`}
                   style={{
                     borderColor: activeColorMeta.hex,
                     boxShadow: `0 0 48px ${activeColorMeta.glow}, 0 20px 44px rgba(0,0,0,0.55)`,
@@ -677,7 +1002,12 @@ export function GameBoard({
             </div>
 
             {/* Hand Cards Fan */}
-            <div className="w-full overflow-x-auto pb-1.5 pt-4 flex justify-center">
+            <div
+              ref={(el) => {
+                playerRefs.current[view.myId] = el;
+              }}
+              className="w-full overflow-x-auto pb-1.5 pt-4 flex justify-center"
+            >
               <div className="flex items-end px-8 min-h-[168px]">
                 {sortedHand.map((inst) => {
                   const def = getCardDef(inst.cardId);
@@ -688,7 +1018,7 @@ export function GameBoard({
                   return (
                     <button
                       key={inst.uid}
-                      onClick={() => handleCardClick(inst.uid, inst.cardId)}
+                      onClick={(e) => handleCardClick(inst.uid, inst.cardId, e.currentTarget)}
                       onMouseEnter={() => setHoveredCardId(inst.cardId)}
                       onMouseLeave={() => setHoveredCardId(null)}
                       disabled={!isPlayable}
@@ -757,6 +1087,11 @@ export function GameBoard({
           </aside>
         )}
       </div>
+
+      {/* Flying Card Animation Layer */}
+      {flyingCards.map((anim) => (
+        <FlyingCard key={anim.id} anim={anim} />
+      ))}
 
       {/* Wild 6-Color Picker Modal */}
       {pendingWildCard && (

@@ -31,6 +31,7 @@ export type PlayReason = 'counter' | 'same_name' | 'color' | 'action' | 'wild' |
 export interface GameOptions {
   stacking: boolean;
   startingHandSize: number;
+  botDelayMs: number;
 }
 
 export interface PlayerState {

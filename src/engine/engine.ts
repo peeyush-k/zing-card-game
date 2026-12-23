@@ -19,6 +19,7 @@ import {
 export const DEFAULT_OPTIONS: GameOptions = {
   stacking: true,
   startingHandSize: 7,
+  botDelayMs: 1800,
 };
 
 export interface PlayerSeed {
@@ -106,6 +107,7 @@ export function createGame(
   const opts: GameOptions = {
     stacking: options.stacking ?? DEFAULT_OPTIONS.stacking,
     startingHandSize: options.startingHandSize ?? DEFAULT_OPTIONS.startingHandSize,
+    botDelayMs: options.botDelayMs ?? DEFAULT_OPTIONS.botDelayMs,
   };
 
   const deck = buildFreshDeck();
