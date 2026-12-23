@@ -1,0 +1,471 @@
+import { useState } from 'react';
+import {
+  Bot,
+  BookOpen,
+  Check,
+  Copy,
+  Crown,
+  Layers,
+  LogIn,
+  Play,
+  Plus,
+  Trash2,
+  Users,
+  Wifi,
+  ArrowLeft,
+} from 'lucide-react';
+import { AVATAR_CHOICES, type RoomSnapshot } from '../engine/protocol.js';
+import { getCardImageUrl } from '../engine/rules.js';
+
+interface HomeScreenProps {
+  initialJoinCode?: string;
+  onStartSolo: (config: { name: string; avatar: string; botCount: number; stacking: boolean }) => void;
+  onCreateOnline: (config: { name: string; avatar: string; stacking: boolean }) => void;
+  onJoinOnline: (config: { name: string; avatar: string; code: string }) => void;
+  onOpenRules: () => void;
+  connecting: boolean;
+  error: string | null;
+}
+
+const SHOWCASE_CARDS = [1, 24, 47, 173, 163];
+
+export function HomeScreen({
+  initialJoinCode = '',
+  onStartSolo,
+  onCreateOnline,
+  onJoinOnline,
+  onOpenRules,
+  connecting,
+  error,
+}: HomeScreenProps) {
+  const [name, setName] = useState(() => localStorage.getItem('zing_name') || 'Player');
+  const [avatar, setAvatar] = useState(() => localStorage.getItem('zing_avatar') || '😎');
+  const [botCount, setBotCount] = useState(3);
+  const [stacking, setStacking] = useState(true);
+  const [joinCode, setJoinCode] = useState(initialJoinCode);
+
+  const persist = () => {
+    localStorage.setItem('zing_name', name.trim() || 'Player');
+    localStorage.setItem('zing_avatar', avatar);
+  };
+
+  return (
+    <div className="zing-table-bg min-h-screen w-full flex flex-col items-center justify-center px-6 py-8 relative overflow-hidden">
+      {/* Subtle fanned card showcase in background */}
+      <div className="hidden lg:flex items-center justify-center gap-3 mb-4 pointer-events-none">
+        {SHOWCASE_CARDS.map((cid, i) => {
+          const rot = (i - 2) * 8;
+          const yOffset = Math.abs(i - 2) * 10;
+          return (
+            <img
+              key={cid}
+              src={getCardImageUrl(cid, 'sm')}
+              alt=""
+              className="animate-float-card w-24 rounded-xl border-2 border-[#fdf6e7]/80 shadow-2xl"
+              style={
+                {
+                  '--rot': `${rot}deg`,
+                  marginTop: `${yOffset}px`,
+                  animationDelay: `${i * 0.25}s`,
+                } as React.CSSProperties
+              }
+            />
+          );
+        })}
+      </div>
+
+      {/* Title */}
+      <div className="text-center mb-6">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f9c846]/15 border border-[#f9c846]/35 text-[#f9c846] text-xs font-bold tracking-widest uppercase mb-2">
+          188 Custom Cards · 6 Suits · Counter-Match Rules
+        </div>
+        <h1 className="font-display text-6xl sm:text-7xl font-bold tracking-tight text-[#fdf6e7] drop-shadow-[0_6px_28px_rgba(249,200,70,0.35)]">
+          ZING<span className="text-[#f9c846]">!</span>
+        </h1>
+        <p className="text-sm text-[#fdf6e7]/75 mt-1 max-w-lg mx-auto">
+          Match by <strong>color</strong>, <strong>twin name</strong>, or{' '}
+          <strong className="text-[#6EC299]">COUNTERED BY</strong> icons — yell{' '}
+          <strong className="text-[#f9c846]">ZING!</strong> before your last card!
+        </p>
+      </div>
+
+      {/* Main Card */}
+      <div className="w-full max-w-3xl rounded-3xl border border-[#f9c846]/30 bg-[#250a2e]/85 backdrop-blur-xl p-6 shadow-2xl">
+        {/* Player Identity & Shared Rules Row */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-white/10">
+          <div className="flex-1">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#fdf6e7]/60 mb-1.5">
+              Your Name &amp; Avatar
+            </label>
+            <div className="flex items-center gap-3">
+              <span className="text-3xl w-12 h-12 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+                {avatar}
+              </span>
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={18}
+                placeholder="Enter your name"
+                className="flex-1 px-4 py-2.5 rounded-xl bg-white/10 border border-white/15 text-base font-bold outline-none focus:border-[#f9c846]"
+              />
+            </div>
+            <div className="flex flex-wrap gap-1.5 mt-2.5">
+              {AVATAR_CHOICES.map((a) => (
+                <button
+                  key={a}
+                  onClick={() => setAvatar(a)}
+                  className={`w-8 h-8 rounded-lg text-lg flex items-center justify-center transition cursor-pointer ${
+                    avatar === a
+                      ? 'bg-[#f9c846] scale-110 shadow'
+                      : 'bg-white/6 hover:bg-white/15'
+                  }`}
+                >
+                  {a}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2.5 md:w-56 shrink-0">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#fdf6e7]/60">
+              House Rule
+            </label>
+            <button
+              onClick={() => setStacking((s) => !s)}
+              className={`flex items-center justify-between px-4 py-2.5 rounded-xl border font-bold text-sm transition cursor-pointer ${
+                stacking
+                  ? 'bg-[#22c55e]/20 border-[#4ade80] text-[#dcfce7]'
+                  : 'bg-white/8 border-white/15 text-[#fdf6e7]/75'
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <Layers className="w-4 h-4" />
+                Stack +2 / +4
+              </span>
+              <span className="text-xs px-2 py-0.5 rounded-full bg-black/30">
+                {stacking ? 'ON' : 'OFF'}
+              </span>
+            </button>
+            <button
+              onClick={onOpenRules}
+              className="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white/8 hover:bg-white/15 text-xs font-bold transition cursor-pointer"
+            >
+              <BookOpen className="w-4 h-4 text-[#f9c846]" />
+              View Rules &amp; All 188 Cards
+            </button>
+          </div>
+        </div>
+
+        {error && (
+          <div className="mt-4 px-4 py-2.5 rounded-xl bg-[#ef4444]/20 border border-[#f87171]/50 text-sm text-[#fee2e2] font-semibold">
+            {error}
+          </div>
+        )}
+
+        {/* Game Mode Cards */}
+        <div className="grid md:grid-cols-2 gap-4 mt-5">
+          {/* Solo vs Bots */}
+          <div className="rounded-2xl bg-white/5 border border-white/10 p-5 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center gap-2 text-[#f9c846] font-display text-xl font-bold mb-1">
+                <Bot className="w-5 h-5" />
+                Quick Play vs Bots
+              </div>
+              <p className="text-xs text-[#fdf6e7]/65 mb-4">
+                Start instantly right in your browser — no waiting needed.
+              </p>
+
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[#fdf6e7]/60">
+                Number of Bots: <span className="text-[#f9c846]">{botCount}</span>
+              </label>
+              <div className="flex gap-1.5 mt-1.5 mb-4">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button
+                    key={n}
+                    onClick={() => setBotCount(n)}
+                    className={`flex-1 py-1.5 rounded-lg text-sm font-bold border cursor-pointer transition ${
+                      botCount === n
+                        ? 'bg-[#f9c846] text-[#1b0822] border-[#f9c846]'
+                        : 'bg-white/8 border-white/10 hover:bg-white/15'
+                    }`}
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button
+              onClick={() => {
+                persist();
+                onStartSolo({ name: name.trim() || 'Player', avatar, botCount, stacking });
+              }}
+              className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#f9c846] to-[#f2631f] text-[#1b0822] font-display font-bold text-lg shadow-lg hover:scale-[1.02] active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Play className="w-5 h-5 fill-current" />
+              Play Now
+            </button>
+          </div>
+
+          {/* Online Multiplayer */}
+          <div className="rounded-2xl bg-white/5 border border-white/10 p-5 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center gap-2 text-[#6BB8E4] font-display text-xl font-bold mb-1">
+                <Wifi className="w-5 h-5" />
+                Online Room + Bots
+              </div>
+              <p className="text-xs text-[#fdf6e7]/65 mb-4">
+                Invite friends with a room code and fill any empty seats with AI bots.
+              </p>
+
+              <button
+                disabled={connecting}
+                onClick={() => {
+                  persist();
+                  onCreateOnline({ name: name.trim() || 'Player', avatar, stacking });
+                }}
+                className="w-full py-2.5 rounded-xl bg-[#3682AD] hover:bg-[#4696c4] text-white font-display font-bold text-base shadow-lg transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 mb-3"
+              >
+                <Users className="w-4 h-4" />
+                {connecting ? 'Connecting...' : 'Create Online Room'}
+              </button>
+            </div>
+
+            <div className="pt-3 border-t border-white/10">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#fdf6e7]/60 mb-1.5">
+                Have a Room Code?
+              </label>
+              <div className="flex gap-2">
+                <input
+                  value={joinCode}
+                  onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                  maxLength={6}
+                  placeholder="ABCDE"
+                  className="flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/15 font-mono font-bold tracking-widest uppercase outline-none focus:border-[#6BB8E4]"
+                />
+                <button
+                  disabled={!joinCode.trim() || connecting}
+                  onClick={() => {
+                    persist();
+                    onJoinOnline({
+                      name: name.trim() || 'Player',
+                      avatar,
+                      code: joinCode.trim().toUpperCase(),
+                    });
+                  }}
+                  className="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-40 transition"
+                >
+                  <LogIn className="w-4 h-4" />
+                  Join
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface LobbyScreenProps {
+  room: RoomSnapshot;
+  onUpdateOptions: (opts: { stacking?: boolean; maxPlayers?: number }) => void;
+  onAddBot: () => void;
+  onRemovePlayer: (playerId: string) => void;
+  onStartGame: () => void;
+  onLeave: () => void;
+  onOpenRules: () => void;
+  error: string | null;
+}
+
+export function LobbyScreen({
+  room,
+  onUpdateOptions,
+  onAddBot,
+  onRemovePlayer,
+  onStartGame,
+  onLeave,
+  onOpenRules,
+  error,
+}: LobbyScreenProps) {
+  const isHost = room.myId === room.hostId;
+  const [copiedCode, setCopiedCode] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const copyCode = () => {
+    navigator.clipboard?.writeText(room.code);
+    setCopiedCode(true);
+    setTimeout(() => setCopiedCode(false), 1500);
+  };
+
+  const copyInviteLink = () => {
+    const url = `${window.location.origin}?room=${room.code}`;
+    navigator.clipboard?.writeText(url);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 1500);
+  };
+
+  return (
+    <div className="zing-table-bg min-h-screen w-full flex flex-col items-center justify-center p-6">
+      <div className="w-full max-w-2xl rounded-3xl border border-[#f9c846]/35 bg-[#250a2e]/90 backdrop-blur-xl p-7 shadow-2xl">
+        <div className="flex items-center justify-between mb-6">
+          <button
+            onClick={onLeave}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer transition"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Leave
+          </button>
+          <span className="font-display text-2xl font-bold text-[#f9c846]">Game Lobby</span>
+          <button
+            onClick={onOpenRules}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer transition"
+          >
+            <BookOpen className="w-4 h-4" />
+            Rules
+          </button>
+        </div>
+
+        {/* Room Code Card */}
+        <div className="rounded-2xl bg-[#1a0520] border border-[#f9c846]/35 p-5 flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-widest text-[#fdf6e7]/55">
+              Share Room Code
+            </div>
+            <div className="font-mono text-4xl font-extrabold tracking-[0.22em] text-[#f9c846] mt-0.5">
+              {room.code}
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <button
+              onClick={copyCode}
+              className="px-4 py-2.5 rounded-xl bg-[#f9c846]/20 hover:bg-[#f9c846]/30 border border-[#f9c846]/40 text-[#f9c846] text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"
+            >
+              {copiedCode ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+              {copiedCode ? 'Copied!' : 'Copy Code'}
+            </button>
+            <button
+              onClick={copyInviteLink}
+              className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"
+            >
+              {copiedLink ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+              {copiedLink ? 'Link Copied!' : 'Invite Link'}
+            </button>
+          </div>
+        </div>
+
+        {/* Players List */}
+        <div className="mb-5">
+          <div className="flex items-center justify-between mb-2.5">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#fdf6e7]/65">
+              Players ({room.players.length} / {room.maxPlayers})
+            </span>
+            {isHost && room.players.length < room.maxPlayers && (
+              <button
+                onClick={onAddBot}
+                className="flex items-center gap-1 px-3 py-1 rounded-lg bg-[#6BB8E4]/20 hover:bg-[#6BB8E4]/30 border border-[#6BB8E4]/40 text-[#bae6fd] text-xs font-bold cursor-pointer transition"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Add AI Bot
+              </button>
+            )}
+          </div>
+          <div className="grid sm:grid-cols-2 gap-2.5">
+            {room.players.map((p) => (
+              <div
+                key={p.id}
+                className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/6 border border-white/12"
+              >
+                <div className="flex items-center gap-2.5">
+                  <span className="text-2xl">{p.avatar}</span>
+                  <div>
+                    <div className="text-sm font-bold flex items-center gap-1.5">
+                      {p.name}
+                      {p.isHost && <Crown className="w-3.5 h-3.5 text-[#f9c846]" />}
+                    </div>
+                    <div className="text-[10px] font-semibold uppercase tracking-wide text-[#fdf6e7]/55">
+                      {p.isBot ? 'AI Bot' : p.connected ? 'Online' : 'Reconnecting...'}
+                    </div>
+                  </div>
+                </div>
+                {isHost && !p.isHost && (
+                  <button
+                    onClick={() => onRemovePlayer(p.id)}
+                    className="p-1.5 rounded-lg hover:bg-red-500/20 text-white/45 hover:text-red-300 cursor-pointer transition"
+                    title="Remove"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Settings */}
+        <div className="grid sm:grid-cols-2 gap-3 mb-6">
+          <button
+            disabled={!isHost}
+            onClick={() => onUpdateOptions({ stacking: !room.options.stacking })}
+            className={`flex items-center justify-between px-4 py-3 rounded-xl border text-sm font-bold transition ${
+              isHost ? 'cursor-pointer' : 'cursor-default opacity-80'
+            } ${
+              room.options.stacking
+                ? 'bg-[#22c55e]/20 border-[#4ade80] text-[#dcfce7]'
+                : 'bg-white/6 border-white/15 text-[#fdf6e7]/80'
+            }`}
+          >
+            <span className="flex items-center gap-2">
+              <Layers className="w-4 h-4" />
+              Stack +2 / +4
+            </span>
+            <span className="text-xs px-2 py-0.5 rounded-full bg-black/30">
+              {room.options.stacking ? 'ON' : 'OFF'}
+            </span>
+          </button>
+
+          <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-white/6 border border-white/15 text-sm font-bold">
+            <span>Max Seats</span>
+            <div className="flex gap-1">
+              {[2, 3, 4, 5, 6].map((n) => (
+                <button
+                  key={n}
+                  disabled={!isHost}
+                  onClick={() => onUpdateOptions({ maxPlayers: n })}
+                  className={`w-7 h-7 rounded-lg text-xs font-bold transition ${
+                    room.maxPlayers === n
+                      ? 'bg-[#f9c846] text-[#1b0822]'
+                      : 'bg-white/10 hover:bg-white/20'
+                  } ${isHost ? 'cursor-pointer' : 'cursor-default'}`}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {error && (
+          <div className="mb-4 px-4 py-2 rounded-xl bg-[#ef4444]/20 border border-[#f87171]/50 text-xs text-[#fee2e2] font-semibold">
+            {error}
+          </div>
+        )}
+
+        {isHost ? (
+          <button
+            onClick={onStartGame}
+            className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#f9c846] to-[#f2631f] text-[#1b0822] font-display font-bold text-xl shadow-lg hover:scale-[1.01] transition cursor-pointer"
+          >
+            {room.players.length < 2
+              ? 'Start Game (auto-adds 1 Bot)'
+              : 'Start Game!'}
+          </button>
+        ) : (
+          <div className="w-full py-3.5 rounded-2xl bg-white/8 text-center text-sm font-semibold text-[#fdf6e7]/75">
+            Waiting for the host to start the game...
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

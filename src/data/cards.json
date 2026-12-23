@@ -1,0 +1,2157 @@
+[
+  {
+    "id": 1,
+    "name": "METEOR",
+    "color": "orange",
+    "type": "character",
+    "counteredBy": [
+      "GENIE",
+      "DINOSAUR",
+      "DIVINE INTERVENTION",
+      "MAD SCIENTIST",
+      "PANIC BUTTON"
+    ]
+  },
+  {
+    "id": 2,
+    "name": "BLACK PLAGUE",
+    "color": "orange",
+    "type": "character",
+    "counteredBy": [
+      "SAFETY INSPECTOR",
+      "QUARANTINE",
+      "AIR FRESHENER",
+      "MAD SCIENTIST",
+      "PYROMANIAC"
+    ]
+  },
+  {
+    "id": 3,
+    "name": "SWAIN FLU",
+    "color": "orange",
+    "type": "character",
+    "counteredBy": [
+      "FIREFIGHTER",
+      "MEN IN BLACK",
+      "QUARANTINE",
+      "AIR FRESHENER",
+      "SAFETY INSPECTOR"
+    ]
+  },
+  {
+    "id": 4,
+    "name": "HOLY BOMB",
+    "color": "orange",
+    "type": "character",
+    "counteredBy": [
+      "ANCIENT GUARDIAN",
+      "SAFETY INSPECTOR",
+      "CHINGAM",
+      "FIREFIGHTER",
+      "KNIGHT"
+    ]
+  },
+  {
+    "id": 5,
+    "name": "PANIC BUTTON",
+    "color": "orange",
+    "type": "character",
+    "counteredBy": [
+      "BABUSKA",
+      "VODKA",
+      "MUTE BUTTON",
+      "HOPFENKONIG",
+      "SAFETY INSPECTOR"
+    ]
+  },
+  {
+    "id": 6,
+    "name": "RED BUTTON",
+    "color": "orange",
+    "type": "character",
+    "counteredBy": [
+      "CCTV CAMERA",
+      "SAFETY INSPECTOR",
+      "SECURITY GUARD",
+      "MAD SCIENTIST",
+      "MEN IN BLACK"
+    ]
+  },
+  {
+    "id": 7,
+    "name": "YAMRAJ",
+    "color": "orange",
+    "type": "character",
+    "counteredBy": [
+      "DIVINE INTERVENTION",
+      "ESCAPE GOAT",
+      "GHOST",
+      "LAWYER",
+      "BABUSKA"
+    ]
+  },
+  {
+    "id": 8,
+    "name": "BIG BANG",
+    "color": "orange",
+    "type": "character",
+    "counteredBy": [
+      "SIZE MATTERS",
+      "RED BUTTON",
+      "DIVINE INTERVENTION",
+      "MAD SCIENTIST",
+      "SITUATION"
+    ]
+  },
+  {
+    "id": 9,
+    "name": "ECLIPSE",
+    "color": "orange",
+    "type": "character",
+    "counteredBy": [
+      "LICHT WACHTER",
+      "FULL MOON",
+      "BIG BANG",
+      "GENIE",
+      "MAD SCIENTIST"
+    ]
+  },
+  {
+    "id": 10,
+    "name": "DRAGON TAMER",
+    "color": "orange",
+    "type": "character",
+    "counteredBy": [
+      "FIREFIGHTER",
+      "WITCH",
+      "DINOSAUR",
+      "HOLY BOMB",
+      "OCTOPUS"
+    ]
+  },
+  {
+    "id": 11,
+    "name": "CANNIBAL CHIEF",
+    "color": "orange",
+    "type": "character",
+    "counteredBy": [
+      "QUARANTINE",
+      "ZOMBIE",
+      "BLACK PLAGUE",
+      "CORPORAL WOJTEK",
+      "MUMMY"
+    ]
+  },
+  {
+    "id": 12,
+    "name": "FIREFIGHTER",
+    "color": "orange",
+    "type": "character",
+    "counteredBy": [
+      "BANANA PEEL",
+      "KAREN",
+      "OIL SHEIKH",
+      "PYROMANIAC",
+      "BIG BANG"
+    ]
+  },
+  {
+    "id": 13,
+    "name": "PYROMANIAC",
+    "color": "orange",
+    "type": "character",
+    "counteredBy": [
+      "FIREFIGHTER",
+      "MEN IN BLACK",
+      "SAFETY INSPECTOR",
+      "DRAGON TAMER",
+      "QUARANTINE"
+    ]
+  },
+  {
+    "id": 14,
+    "name": "ZOMBIE",
+    "color": "orange",
+    "type": "character",
+    "counteredBy": [
+      "QUARANTINE",
+      "HOLY BOMB",
+      "PYROMANIAC",
+      "FIREFIGHTER",
+      "GRAVE ROBBER"
+    ]
+  },
+  {
+    "id": 15,
+    "name": "BERMUDA TRIANGLE",
+    "color": "orange",
+    "type": "character",
+    "counteredBy": [
+      "ALIEN",
+      "MEN IN BLACK",
+      "GENIE",
+      "GPS TRACKER",
+      "PIRATE"
+    ]
+  },
+  {
+    "id": 16,
+    "name": "MEN IN BLACK",
+    "color": "orange",
+    "type": "character",
+    "counteredBy": [
+      "WHATSAPP SCHOLAR",
+      "SECURITY GUARD",
+      "ALIEN",
+      "FOIL SINGH",
+      "DOPPELGANGER"
+    ]
+  },
+  {
+    "id": 17,
+    "name": "SAFETY INSPECTOR",
+    "color": "orange",
+    "type": "character",
+    "counteredBy": [
+      "BLACK MONEY",
+      "MAD KING",
+      "FIREFIGHTER",
+      "KAREN",
+      "VIDHAYAK JI"
+    ]
+  },
+  {
+    "id": 18,
+    "name": "MAD SCIENTIST",
+    "color": "orange",
+    "type": "character",
+    "counteredBy": [
+      "SAFETY INSPECTOR",
+      "WHATSAPP SCHOLAR",
+      "PYROMANIAC",
+      "MEN IN BLACK",
+      "AREA 51"
+    ]
+  },
+  {
+    "id": 19,
+    "name": "DIVINE INTERVENTION",
+    "color": "orange",
+    "type": "character",
+    "counteredBy": [
+      "SAFETY INSPECTOR",
+      "MAD SCIENTIST",
+      "LAWYER",
+      "ESCAPE GOAT",
+      "SITUATION"
+    ]
+  },
+  {
+    "id": 20,
+    "name": "AIR FRESHENER",
+    "color": "orange",
+    "type": "character",
+    "counteredBy": [
+      "BLACK PLAGUE",
+      "MUMMY",
+      "GARLIC",
+      "HAUNTED HOUSE",
+      "ZOMBIE"
+    ]
+  },
+  {
+    "id": 21,
+    "name": "QUARANTINE",
+    "color": "orange",
+    "type": "character",
+    "counteredBy": [
+      "LUNCH BREAK",
+      "SWAIN FLU",
+      "BLACK PLAGUE",
+      "ESCAPE GOAT",
+      "POLITICIAN"
+    ]
+  },
+  {
+    "id": 22,
+    "name": "GENIE",
+    "color": "orange",
+    "type": "character",
+    "counteredBy": [
+      "HOLY BOMB",
+      "CURSED MIRROR",
+      "WITCH",
+      "MAD SCIENTIST",
+      "LAWYER"
+    ]
+  },
+  {
+    "id": 23,
+    "name": "CORPORAL WOJTEK",
+    "color": "orange",
+    "type": "character",
+    "counteredBy": [
+      "BABUSKA",
+      "VODKA",
+      "CANNIBAL CHIEF",
+      "KNIGHT",
+      "HOPFENKONIG"
+    ]
+  },
+  {
+    "id": 24,
+    "name": "INQUISITION",
+    "color": "blue",
+    "type": "character",
+    "counteredBy": [
+      "WITCHER",
+      "GHOST",
+      "FREEDOM",
+      "DIVINE INTERVENTION",
+      "BLACK PLAGUE"
+    ]
+  },
+  {
+    "id": 25,
+    "name": "WHATSAPP SCHOLAR",
+    "color": "blue",
+    "type": "character",
+    "counteredBy": [
+      "MAD SCIENTIST",
+      "ALIEN",
+      "MEN IN BLACK",
+      "ECLIPSE",
+      "GPS TRACKER"
+    ]
+  },
+  {
+    "id": 26,
+    "name": "SECURITY GUARD",
+    "color": "blue",
+    "type": "character",
+    "counteredBy": [
+      "HAUNTED HOUSE",
+      "YOINK GUY",
+      "DINOSAUR",
+      "NINJA",
+      "ZOMBIE"
+    ]
+  },
+  {
+    "id": 27,
+    "name": "NINJA",
+    "color": "blue",
+    "type": "character",
+    "counteredBy": [
+      "BANANA PEEL",
+      "FULL MOON",
+      "CHINESE GUY",
+      "SECURITY GUARD",
+      "CCTV CAMERA"
+    ]
+  },
+  {
+    "id": 28,
+    "name": "ROBBER",
+    "color": "blue",
+    "type": "character",
+    "counteredBy": [
+      "FORTUNE TELLER",
+      "CHINGAM",
+      "LAWYER",
+      "INQUISITION",
+      "CCTV CAMERA"
+    ]
+  },
+  {
+    "id": 29,
+    "name": "LAWYER",
+    "color": "blue",
+    "type": "character",
+    "counteredBy": [
+      "YAMRAJ",
+      "ROBBER",
+      "JOKER",
+      "VIDHAYAK JI",
+      "POLITICIAN"
+    ]
+  },
+  {
+    "id": 30,
+    "name": "MAD SCIENTIST",
+    "color": "blue",
+    "type": "character",
+    "counteredBy": [
+      "SAFETY INSPECTOR",
+      "WHATSAPP SCHOLAR",
+      "PYROMANIAC",
+      "MEN IN BLACK",
+      "AREA 51"
+    ]
+  },
+  {
+    "id": 31,
+    "name": "MEN IN BLACK",
+    "color": "blue",
+    "type": "character",
+    "counteredBy": [
+      "WHATSAPP SCHOLAR",
+      "SECURITY GUARD",
+      "ALIEN",
+      "FOIL SINGH",
+      "DOPPELGANGER"
+    ]
+  },
+  {
+    "id": 32,
+    "name": "FOIL SINGH",
+    "color": "blue",
+    "type": "character",
+    "counteredBy": [
+      "WHATSAPP SCHOLAR",
+      "CCTV CAMERA",
+      "AREA 51",
+      "MEN IN BLACK",
+      "ALIEN"
+    ]
+  },
+  {
+    "id": 33,
+    "name": "CHINGAM",
+    "color": "blue",
+    "type": "character",
+    "counteredBy": [
+      "BANANA PEEL",
+      "BLACK MONEY",
+      "POLITICIAN",
+      "LAWYER",
+      "VIDHAYAK JI"
+    ]
+  },
+  {
+    "id": 34,
+    "name": "AREA 51",
+    "color": "blue",
+    "type": "character",
+    "counteredBy": [
+      "DOPPELGANGER",
+      "FOIL SINGH",
+      "MEN IN BLACK",
+      "METEOR",
+      "ALIEN"
+    ]
+  },
+  {
+    "id": 35,
+    "name": "QUARANTINE",
+    "color": "blue",
+    "type": "character",
+    "counteredBy": [
+      "LUNCH BREAK",
+      "SWAIN FLU",
+      "BLACK PLAGUE",
+      "ESCAPE GOAT",
+      "POLITICIAN"
+    ]
+  },
+  {
+    "id": 36,
+    "name": "THE RECEIPT",
+    "color": "blue",
+    "type": "character",
+    "counteredBy": [
+      "TAX COLLECTOR",
+      "TWISS BANK",
+      "BLACK MONEY",
+      "PYROMANIAC",
+      "POLITICIAN"
+    ]
+  },
+  {
+    "id": 37,
+    "name": "CCTV CAMERA",
+    "color": "blue",
+    "type": "character",
+    "counteredBy": [
+      "NINJA",
+      "GHOST",
+      "FOIL SINGH",
+      "SECURITY GUARD",
+      "LUNCH BREAK"
+    ]
+  },
+  {
+    "id": 38,
+    "name": "SAFETY INSPECTOR",
+    "color": "blue",
+    "type": "character",
+    "counteredBy": [
+      "BLACK MONEY",
+      "MAD KING",
+      "FIREFIGHTER",
+      "KAREN",
+      "VIDHAYAK JI"
+    ]
+  },
+  {
+    "id": 39,
+    "name": "GPS TRACKER",
+    "color": "blue",
+    "type": "character",
+    "counteredBy": [
+      "MEN IN BLACK",
+      "DINOSAUR",
+      "BERMUDA TRIANGLE",
+      "WHATSAPP SCHOLAR",
+      "PIRATE"
+    ]
+  },
+  {
+    "id": 40,
+    "name": "BLACK MONEY",
+    "color": "blue",
+    "type": "character",
+    "counteredBy": [
+      "CHINGAM",
+      "LAWYER",
+      "THE RECEIPT",
+      "TAX COLLECTOR",
+      "CCTV CAMERA"
+    ]
+  },
+  {
+    "id": 41,
+    "name": "LUNCH BREAK",
+    "color": "blue",
+    "type": "character",
+    "counteredBy": [
+      "THE RECEIPT",
+      "TAX COLLECTOR",
+      "SWAIN FLU",
+      "VIDHAYAK JI",
+      "KAREN"
+    ]
+  },
+  {
+    "id": 42,
+    "name": "BANANA PEEL",
+    "color": "blue",
+    "type": "character",
+    "counteredBy": [
+      "CHEEMS",
+      "CHINGAM",
+      "FIREFIGHTER",
+      "INDIAN MEN",
+      "NINJA"
+    ]
+  },
+  {
+    "id": 43,
+    "name": "DINOSAUR",
+    "color": "blue",
+    "type": "character",
+    "counteredBy": [
+      "METEOR",
+      "MAD SCIENTIST",
+      "KNIGHT",
+      "FIREFIGHTER",
+      "GENIE"
+    ]
+  },
+  {
+    "id": 44,
+    "name": "VIDHAYAK JI",
+    "color": "blue",
+    "type": "character",
+    "counteredBy": [
+      "TAX COLLECTOR",
+      "THE RECEIPT",
+      "CCTV CAMERA",
+      "BLACK MONEY",
+      "LAWYER"
+    ]
+  },
+  {
+    "id": 45,
+    "name": "POLITICIAN",
+    "color": "blue",
+    "type": "character",
+    "counteredBy": [
+      "LAWYER",
+      "BLACK MONEY",
+      "ROBBER",
+      "THE RECEIPT",
+      "YAMRAJ"
+    ]
+  },
+  {
+    "id": 46,
+    "name": "ALIEN",
+    "color": "blue",
+    "type": "character",
+    "counteredBy": [
+      "MEN IN BLACK",
+      "FOIL SINGH",
+      "WHATSAPP SCHOLAR",
+      "CORPORAL WOJTEK",
+      "QUARANTINE"
+    ]
+  },
+  {
+    "id": 47,
+    "name": "HOLY BOMB",
+    "color": "yellow",
+    "type": "character",
+    "counteredBy": [
+      "ANCIENT GUARDIAN",
+      "SAFETY INSPECTOR",
+      "CHINGAM",
+      "FIREFIGHTER",
+      "KNIGHT"
+    ]
+  },
+  {
+    "id": 48,
+    "name": "MEN IN BLACK",
+    "color": "yellow",
+    "type": "character",
+    "counteredBy": [
+      "WHATSAPP SCHOLAR",
+      "SECURITY GUARD",
+      "ALIEN",
+      "FOIL SINGH",
+      "DOPPELGANGER"
+    ]
+  },
+  {
+    "id": 49,
+    "name": "LAWYER",
+    "color": "yellow",
+    "type": "character",
+    "counteredBy": [
+      "YAMRAJ",
+      "ROBBER",
+      "JOKER",
+      "VIDHAYAK JI",
+      "POLITICIAN"
+    ]
+  },
+  {
+    "id": 50,
+    "name": "GARLIC",
+    "color": "yellow",
+    "type": "character",
+    "counteredBy": [
+      "BREAD",
+      "AIR FRESHENER",
+      "KETCHUP",
+      "ITALIAN GUY",
+      "FIREFIGHTER"
+    ]
+  },
+  {
+    "id": 51,
+    "name": "FIREFIGHTER",
+    "color": "yellow",
+    "type": "character",
+    "counteredBy": [
+      "BANANA PEEL",
+      "KAREN",
+      "OIL SHEIKH",
+      "PYROMANIAC",
+      "BIG BANG"
+    ]
+  },
+  {
+    "id": 52,
+    "name": "CCTV CAMERA",
+    "color": "yellow",
+    "type": "character",
+    "counteredBy": [
+      "NINJA",
+      "GHOST",
+      "FOIL SINGH",
+      "SECURITY GUARD",
+      "LUNCH BREAK"
+    ]
+  },
+  {
+    "id": 53,
+    "name": "INQUISITION",
+    "color": "yellow",
+    "type": "character",
+    "counteredBy": [
+      "WITCHER",
+      "GHOST",
+      "FREEDOM",
+      "DIVINE INTERVENTION",
+      "BLACK PLAGUE"
+    ]
+  },
+  {
+    "id": 54,
+    "name": "DOPPELGANGER",
+    "color": "yellow",
+    "type": "character",
+    "counteredBy": [
+      "MEN IN BLACK",
+      "SHAPESHIFTER",
+      "ROBBER",
+      "CCTV CAMERA",
+      "CURSED MIRROR"
+    ]
+  },
+  {
+    "id": 55,
+    "name": "SHAPESHIFTER",
+    "color": "yellow",
+    "type": "character",
+    "counteredBy": [
+      "CURSED MIRROR",
+      "FULL MOON",
+      "LICHT WACHTER",
+      "MEN IN BLACK",
+      "DOPPELGANGER"
+    ]
+  },
+  {
+    "id": 56,
+    "name": "FULL MOON",
+    "color": "yellow",
+    "type": "character",
+    "counteredBy": [
+      "GENIE",
+      "WITCH",
+      "WEREWOLF",
+      "ECLIPSE",
+      "LICHT WACHTER"
+    ]
+  },
+  {
+    "id": 57,
+    "name": "LICHT WACHTER",
+    "color": "yellow",
+    "type": "character",
+    "counteredBy": [
+      "HOPFENKONIG",
+      "VOODOO DOLL",
+      "ECLIPSE",
+      "CURSED MIRROR",
+      "MAGICIAN"
+    ]
+  },
+  {
+    "id": 58,
+    "name": "VOODOO DOLL",
+    "color": "yellow",
+    "type": "character",
+    "counteredBy": [
+      "EXORCIST",
+      "WITCHER",
+      "INQUISITION",
+      "FIREFIGHTER",
+      "HOLY BOMB"
+    ]
+  },
+  {
+    "id": 59,
+    "name": "MUMMY",
+    "color": "yellow",
+    "type": "character",
+    "counteredBy": [
+      "ANCIENT GUARDIAN",
+      "QUARANTINE",
+      "AIR FRESHENER",
+      "GRAVE ROBBER",
+      "EXORCIST"
+    ]
+  },
+  {
+    "id": 60,
+    "name": "FORTUNE TELLER",
+    "color": "yellow",
+    "type": "character",
+    "counteredBy": [
+      "MEN IN BLACK",
+      "INQUISITION",
+      "ROBBER",
+      "VOODOO DOLL",
+      "THE RECEIPT"
+    ]
+  },
+  {
+    "id": 61,
+    "name": "GENIE",
+    "color": "yellow",
+    "type": "character",
+    "counteredBy": [
+      "HOLY BOMB",
+      "CURSED MIRROR",
+      "WITCH",
+      "MAD SCIENTIST",
+      "LAWYER"
+    ]
+  },
+  {
+    "id": 62,
+    "name": "EXORCIST",
+    "color": "yellow",
+    "type": "character",
+    "counteredBy": [
+      "DRACULA",
+      "WITCH",
+      "GARLIC",
+      "INQUISITION",
+      "HOLY BOMB"
+    ]
+  },
+  {
+    "id": 63,
+    "name": "KILVISH",
+    "color": "yellow",
+    "type": "character",
+    "counteredBy": [
+      "HOLY BOMB",
+      "DIVINE INTERVENTION",
+      "LICHT WACHTER",
+      "FULL MOON",
+      "WITCHER"
+    ]
+  },
+  {
+    "id": 64,
+    "name": "HAUNTED HOUSE",
+    "color": "yellow",
+    "type": "character",
+    "counteredBy": [
+      "GARLIC",
+      "EXORCIST",
+      "MEN IN BLACK",
+      "TAX COLLECTOR"
+    ]
+  },
+  {
+    "id": 65,
+    "name": "GHOST",
+    "color": "yellow",
+    "type": "character",
+    "counteredBy": [
+      "LICHT WACHTER",
+      "VOODOO DOLL",
+      "KILVISH",
+      "MEN IN BLACK",
+      "YAMRAJ"
+    ]
+  },
+  {
+    "id": 66,
+    "name": "WITCH",
+    "color": "yellow",
+    "type": "character",
+    "counteredBy": [
+      "HOLY BOMB",
+      "INQUISITION",
+      "GARLIC",
+      "EXORCIST",
+      "WITCHER"
+    ]
+  },
+  {
+    "id": 67,
+    "name": "CURSED MIRROR",
+    "color": "yellow",
+    "type": "character",
+    "counteredBy": [
+      "WITCHER",
+      "EXORCIST",
+      "FORTUNE TELLER",
+      "DOPPELGANGER",
+      "HOLY BOMB"
+    ]
+  },
+  {
+    "id": 68,
+    "name": "DRACULA",
+    "color": "yellow",
+    "type": "character",
+    "counteredBy": [
+      "HOLY BOMB",
+      "WITCHER",
+      "GARLIC",
+      "EXORCIST",
+      "SIR SUCKS-A-LOT"
+    ]
+  },
+  {
+    "id": 69,
+    "name": "WITCHER",
+    "color": "yellow",
+    "type": "character",
+    "counteredBy": [
+      "VOODOO DOLL",
+      "WITCH",
+      "CORPORAL WOJTEK",
+      "SHAPESHIFTER",
+      "KNIGHT"
+    ]
+  },
+  {
+    "id": 70,
+    "name": "MAD KING",
+    "color": "red",
+    "type": "character",
+    "counteredBy": [
+      "JOKER",
+      "FREEDOM",
+      "KILVISH",
+      "LAWYER",
+      "SITUATION"
+    ]
+  },
+  {
+    "id": 71,
+    "name": "OIL SHEIKH",
+    "color": "red",
+    "type": "character",
+    "counteredBy": [
+      "FIREFIGHTER",
+      "FREEDOM",
+      "TAX COLLECTOR",
+      "THE RECEIPT",
+      "TWISS BANK"
+    ]
+  },
+  {
+    "id": 72,
+    "name": "FREEDOM",
+    "color": "red",
+    "type": "character",
+    "counteredBy": [
+      "THE RECEIPT",
+      "SWAIN FLU",
+      "MAD KING",
+      "OIL SHEIKH",
+      "LAWYER"
+    ]
+  },
+  {
+    "id": 73,
+    "name": "POLITICIAN",
+    "color": "red",
+    "type": "character",
+    "counteredBy": [
+      "LAWYER",
+      "BLACK MONEY",
+      "ROBBER",
+      "THE RECEIPT",
+      "YAMRAJ"
+    ]
+  },
+  {
+    "id": 74,
+    "name": "ROBBED MUSEUM",
+    "color": "red",
+    "type": "character",
+    "counteredBy": [
+      "LAWYER",
+      "GRAVE ROBBER",
+      "SECURITY GUARD",
+      "CCTV CAMERA",
+      "PRIEST KING"
+    ]
+  },
+  {
+    "id": 75,
+    "name": "DIVINE INTERVENTION",
+    "color": "red",
+    "type": "character",
+    "counteredBy": [
+      "SAFETY INSPECTOR",
+      "MAD SCIENTIST",
+      "LAWYER",
+      "ESCAPE GOAT",
+      "SITUATION"
+    ]
+  },
+  {
+    "id": 76,
+    "name": "PRIEST KING",
+    "color": "red",
+    "type": "character",
+    "counteredBy": [
+      "LAWYER",
+      "ROBBED MUSEUM",
+      "ROBBER",
+      "FORTUNE TELLER",
+      "MAD KING"
+    ]
+  },
+  {
+    "id": 77,
+    "name": "TWISS BANK",
+    "color": "red",
+    "type": "character",
+    "counteredBy": [
+      "THE RECEIPT",
+      "TAX COLLECTOR",
+      "BLACK MONEY",
+      "PIRATE",
+      "YOINK GUY"
+    ]
+  },
+  {
+    "id": 78,
+    "name": "TAX COLLECTOR",
+    "color": "red",
+    "type": "character",
+    "counteredBy": [
+      "THE RECEIPT",
+      "BLACK MONEY",
+      "LUNCH BREAK",
+      "OIL SHEIKH",
+      "LAWYER"
+    ]
+  },
+  {
+    "id": 79,
+    "name": "GRAVE ROBBER",
+    "color": "red",
+    "type": "character",
+    "counteredBy": [
+      "MUMMY",
+      "CCTV CAMERA",
+      "PRIEST KING",
+      "SECURITY GUARD",
+      "GHOST"
+    ]
+  },
+  {
+    "id": 80,
+    "name": "BLACK MONEY",
+    "color": "red",
+    "type": "character",
+    "counteredBy": [
+      "CHINGAM",
+      "LAWYER",
+      "THE RECEIPT",
+      "TAX COLLECTOR",
+      "CCTV CAMERA"
+    ]
+  },
+  {
+    "id": 81,
+    "name": "VIDHAYAK JI",
+    "color": "red",
+    "type": "character",
+    "counteredBy": [
+      "TAX COLLECTOR",
+      "THE RECEIPT",
+      "CCTV CAMERA",
+      "BLACK MONEY",
+      "LAWYER"
+    ]
+  },
+  {
+    "id": 82,
+    "name": "KNIGHT",
+    "color": "red",
+    "type": "character",
+    "counteredBy": [
+      "DINOSAUR",
+      "DRACULA",
+      "DRAGON TAMER",
+      "WITCHER",
+      "CORPORAL WOJTEK"
+    ]
+  },
+  {
+    "id": 83,
+    "name": "PIRATE",
+    "color": "red",
+    "type": "character",
+    "counteredBy": [
+      "BERMUDA TRIANGLE",
+      "PEARL LADY",
+      "MEN IN BLACK",
+      "GPS TRACKER",
+      "OCTOPUS"
+    ]
+  },
+  {
+    "id": 84,
+    "name": "ANCIENT GUARDIAN",
+    "color": "red",
+    "type": "character",
+    "counteredBy": [
+      "HOLY BOMB",
+      "SHAPESHIFTER",
+      "GRAVE ROBBER",
+      "ROBBED MUSEUM",
+      "METEOR"
+    ]
+  },
+  {
+    "id": 85,
+    "name": "SAFETY INSPECTOR",
+    "color": "red",
+    "type": "character",
+    "counteredBy": [
+      "BLACK MONEY",
+      "MAD KING",
+      "FIREFIGHTER",
+      "KAREN",
+      "VIDHAYAK JI"
+    ]
+  },
+  {
+    "id": 86,
+    "name": "HOLY BOMB",
+    "color": "red",
+    "type": "character",
+    "counteredBy": [
+      "ANCIENT GUARDIAN",
+      "SAFETY INSPECTOR",
+      "CHINGAM",
+      "FIREFIGHTER",
+      "KNIGHT"
+    ]
+  },
+  {
+    "id": 87,
+    "name": "ESCAPE GOAT",
+    "color": "red",
+    "type": "character",
+    "counteredBy": [
+      "MEN IN BLACK",
+      "NINJA",
+      "GPS TRACKER",
+      "CCTV CAMERA",
+      "CHINGAM"
+    ]
+  },
+  {
+    "id": 88,
+    "name": "MAD SCIENTIST",
+    "color": "red",
+    "type": "character",
+    "counteredBy": [
+      "SAFETY INSPECTOR",
+      "WHATSAPP SCHOLAR",
+      "PYROMANIAC",
+      "MEN IN BLACK",
+      "AREA 51"
+    ]
+  },
+  {
+    "id": 89,
+    "name": "LAWYER",
+    "color": "red",
+    "type": "character",
+    "counteredBy": [
+      "YAMRAJ",
+      "ROBBER",
+      "JOKER",
+      "VIDHAYAK JI",
+      "POLITICIAN"
+    ]
+  },
+  {
+    "id": 90,
+    "name": "THE RECEIPT",
+    "color": "red",
+    "type": "character",
+    "counteredBy": [
+      "TAX COLLECTOR",
+      "TWISS BANK",
+      "BLACK MONEY",
+      "PYROMANIAC",
+      "POLITICIAN"
+    ]
+  },
+  {
+    "id": 91,
+    "name": "CCTV CAMERA",
+    "color": "red",
+    "type": "character",
+    "counteredBy": [
+      "NINJA",
+      "GHOST",
+      "FOIL SINGH",
+      "SECURITY GUARD",
+      "LUNCH BREAK"
+    ]
+  },
+  {
+    "id": 92,
+    "name": "ROBBER",
+    "color": "red",
+    "type": "character",
+    "counteredBy": [
+      "FORTUNE TELLER",
+      "CHINGAM",
+      "LAWYER",
+      "INQUISITION",
+      "CCTV CAMERA"
+    ]
+  },
+  {
+    "id": 93,
+    "name": "CHINGAM",
+    "color": "red",
+    "type": "character",
+    "counteredBy": [
+      "BANANA PEEL",
+      "BLACK MONEY",
+      "POLITICIAN",
+      "LAWYER",
+      "VIDHAYAK JI"
+    ]
+  },
+  {
+    "id": 94,
+    "name": "FIREFIGHTER",
+    "color": "green",
+    "type": "character",
+    "counteredBy": [
+      "BANANA PEEL",
+      "KAREN",
+      "OIL SHEIKH",
+      "PYROMANIAC",
+      "BIG BANG"
+    ]
+  },
+  {
+    "id": 95,
+    "name": "BABUSKA",
+    "color": "green",
+    "type": "character",
+    "counteredBy": [
+      "CORPORAL WOJTEK",
+      "VODKA",
+      "HOPFENKONIG",
+      "BANANA PEEL",
+      "HAUNTED HOUSE"
+    ]
+  },
+  {
+    "id": 96,
+    "name": "GHOST",
+    "color": "green",
+    "type": "character",
+    "counteredBy": [
+      "LICHT WACHTER",
+      "VOODOO DOLL",
+      "KILVISH",
+      "MEN IN BLACK",
+      "YAMRAJ"
+    ]
+  },
+  {
+    "id": 97,
+    "name": "QUARANTINE",
+    "color": "green",
+    "type": "character",
+    "counteredBy": [
+      "LUNCH BREAK",
+      "SWAIN FLU",
+      "BLACK PLAGUE",
+      "ESCAPE GOAT",
+      "POLITICIAN"
+    ]
+  },
+  {
+    "id": 98,
+    "name": "NINJA",
+    "color": "green",
+    "type": "character",
+    "counteredBy": [
+      "BANANA PEEL",
+      "FULL MOON",
+      "CHINESE GUY",
+      "SECURITY GUARD",
+      "CCTV CAMERA"
+    ]
+  },
+  {
+    "id": 99,
+    "name": "KNIGHT",
+    "color": "green",
+    "type": "character",
+    "counteredBy": [
+      "DINOSAUR",
+      "DRACULA",
+      "DRAGON TAMER",
+      "WITCHER",
+      "CORPORAL WOJTEK"
+    ]
+  },
+  {
+    "id": 100,
+    "name": "PIRATE",
+    "color": "green",
+    "type": "character",
+    "counteredBy": [
+      "BERMUDA TRIANGLE",
+      "PEARL LADY",
+      "MEN IN BLACK",
+      "GPS TRACKER",
+      "OCTOPUS"
+    ]
+  },
+  {
+    "id": 101,
+    "name": "FLYING SANDAL",
+    "color": "green",
+    "type": "character",
+    "counteredBy": [
+      "BANANA PEEL",
+      "CORPORAL WOJTEK",
+      "NINJA",
+      "SHAPESHIFTER",
+      "SECURITY GUARD"
+    ]
+  },
+  {
+    "id": 102,
+    "name": "YOINK GUY",
+    "color": "green",
+    "type": "character",
+    "counteredBy": [
+      "SECURITY GUARD",
+      "CHINGAM",
+      "MEN IN BLACK",
+      "GHOST",
+      "BANANA PEEL"
+    ]
+  },
+  {
+    "id": 103,
+    "name": "CHEEMS",
+    "color": "green",
+    "type": "character",
+    "counteredBy": [
+      "VIDHAYAK JI",
+      "BABUSKA",
+      "BLACK CAT",
+      "WEREWOLF",
+      "FLYING SANDAL"
+    ]
+  },
+  {
+    "id": 104,
+    "name": "OCTOPUS",
+    "color": "green",
+    "type": "character",
+    "counteredBy": [
+      "CANNIBAL CHIEF",
+      "YOINK GUY",
+      "PIRATE",
+      "PEARL LADY",
+      "SIZE MATTERS"
+    ]
+  },
+  {
+    "id": 105,
+    "name": "ESCAPE GOAT",
+    "color": "green",
+    "type": "character",
+    "counteredBy": [
+      "MEN IN BLACK",
+      "NINJA",
+      "GPS TRACKER",
+      "CCTV CAMERA",
+      "CHINGAM"
+    ]
+  },
+  {
+    "id": 106,
+    "name": "PEARL LADY",
+    "color": "green",
+    "type": "character",
+    "counteredBy": [
+      "PIRATE",
+      "ROBBER",
+      "GRAVE ROBBER",
+      "YOINK GUY",
+      "ROBBED MUSEUM"
+    ]
+  },
+  {
+    "id": 107,
+    "name": "BLACK CAT",
+    "color": "green",
+    "type": "character",
+    "counteredBy": [
+      "ROBBER",
+      "FLYING SANDAL",
+      "CHEEMS",
+      "WITCH",
+      "BABUSKA"
+    ]
+  },
+  {
+    "id": 108,
+    "name": "DINOSAUR",
+    "color": "green",
+    "type": "character",
+    "counteredBy": [
+      "METEOR",
+      "MAD SCIENTIST",
+      "KNIGHT",
+      "FIREFIGHTER",
+      "GENIE"
+    ]
+  },
+  {
+    "id": 109,
+    "name": "GARLIC",
+    "color": "green",
+    "type": "character",
+    "counteredBy": [
+      "BREAD",
+      "AIR FRESHENER",
+      "KETCHUP",
+      "ITALIAN GUY",
+      "FIREFIGHTER"
+    ]
+  },
+  {
+    "id": 110,
+    "name": "WEREWOLF",
+    "color": "green",
+    "type": "character",
+    "counteredBy": [
+      "FULL MOON",
+      "CHEEMS",
+      "FIREFIGHTER",
+      "BABUSKA",
+      "KNIGHT"
+    ]
+  },
+  {
+    "id": 111,
+    "name": "KETCHUP",
+    "color": "green",
+    "type": "character",
+    "counteredBy": [
+      "AIR FRESHENER",
+      "BREAD",
+      "ITALIAN GUY",
+      "BABUSKA",
+      "SIR SUCKS-A-LOT"
+    ]
+  },
+  {
+    "id": 112,
+    "name": "ALIEN",
+    "color": "green",
+    "type": "character",
+    "counteredBy": [
+      "MEN IN BLACK",
+      "FOIL SINGH",
+      "WHATSAPP SCHOLAR",
+      "CORPORAL WOJTEK",
+      "QUARANTINE"
+    ]
+  },
+  {
+    "id": 113,
+    "name": "CORPORAL WOJTEK",
+    "color": "green",
+    "type": "character",
+    "counteredBy": [
+      "BABUSKA",
+      "VODKA",
+      "CANNIBAL CHIEF",
+      "KNIGHT",
+      "HOPFENKONIG"
+    ]
+  },
+  {
+    "id": 114,
+    "name": "BANANA PEEL",
+    "color": "green",
+    "type": "character",
+    "counteredBy": [
+      "CHEEMS",
+      "CHINGAM",
+      "FIREFIGHTER",
+      "INDIAN MEN",
+      "NINJA"
+    ]
+  },
+  {
+    "id": 115,
+    "name": "AIR FRESHENER",
+    "color": "green",
+    "type": "character",
+    "counteredBy": [
+      "BLACK PLAGUE",
+      "MUMMY",
+      "GARLIC",
+      "HAUNTED HOUSE",
+      "ZOMBIE"
+    ]
+  },
+  {
+    "id": 116,
+    "name": "BREAD",
+    "color": "green",
+    "type": "character",
+    "counteredBy": [
+      "ITALIAN GUY",
+      "KETCHUP",
+      "AIR FRESHENER",
+      "GARLIC",
+      "CANNIBAL CHIEF"
+    ]
+  },
+  {
+    "id": 117,
+    "name": "SIR SUCKS-A-LOT",
+    "color": "green",
+    "type": "character",
+    "counteredBy": [
+      "FLYING SANDAL",
+      "QUARANTINE",
+      "GHOST",
+      "BLACK CAT",
+      "FIREFIGHTER"
+    ]
+  },
+  {
+    "id": 118,
+    "name": "INDIAN MEN",
+    "color": "pink",
+    "type": "character",
+    "counteredBy": [
+      "CHINGAM",
+      "CHINESE GUY",
+      "CCTV CAMERA",
+      "LUNCH BREAK",
+      "FLYING SANDAL"
+    ]
+  },
+  {
+    "id": 119,
+    "name": "MUTE BUTTON",
+    "color": "pink",
+    "type": "character",
+    "counteredBy": [
+      "PANIC BUTTON",
+      "RED BUTTON",
+      "SIR SUCKS-A-LOT",
+      "JOKER",
+      "MAGICIAN"
+    ]
+  },
+  {
+    "id": 120,
+    "name": "HOPFENKONIG",
+    "color": "pink",
+    "type": "character",
+    "counteredBy": [
+      "CHINGAM",
+      "VODKA",
+      "CORPORAL WOJTEK",
+      "BABUSKA",
+      "PANIC BUTTON"
+    ]
+  },
+  {
+    "id": 121,
+    "name": "SITUATION",
+    "color": "pink",
+    "type": "character",
+    "counteredBy": [
+      "PANIC BUTTON",
+      "DIVINE INTERVENTION",
+      "LAWYER",
+      "ESCAPE GOAT",
+      "SAFETY INSPECTOR"
+    ]
+  },
+  {
+    "id": 122,
+    "name": "YOINK GUY",
+    "color": "pink",
+    "type": "character",
+    "counteredBy": [
+      "BANANA PEEL",
+      "SECURITY GUARD",
+      "CHINGAM",
+      "GHOST",
+      "MEN IN BLACK"
+    ]
+  },
+  {
+    "id": 123,
+    "name": "KAREN",
+    "color": "pink",
+    "type": "character",
+    "counteredBy": [
+      "HAUNTED HOUSE",
+      "CHINGAM",
+      "SECURITY GUARD",
+      "THE RECEIPT",
+      "MUTE BUTTON"
+    ]
+  },
+  {
+    "id": 124,
+    "name": "BABUSKA",
+    "color": "pink",
+    "type": "character",
+    "counteredBy": [
+      "CORPORAL WOJTEK",
+      "VODKA",
+      "HOPFENKONIG",
+      "BANANA PEEL",
+      "HAUNTED HOUSE"
+    ]
+  },
+  {
+    "id": 125,
+    "name": "VODKA",
+    "color": "pink",
+    "type": "character",
+    "counteredBy": [
+      "THE RECEIPT",
+      "BANANA PEEL",
+      "CORPORAL WOJTEK",
+      "AIR FRESHENER",
+      "HOPFENKONIG"
+    ]
+  },
+  {
+    "id": 126,
+    "name": "FLYING SANDAL",
+    "color": "pink",
+    "type": "character",
+    "counteredBy": [
+      "BANANA PEEL",
+      "CORPORAL WOJTEK",
+      "NINJA",
+      "SHAPESHIFTER",
+      "SECURITY GUARD"
+    ]
+  },
+  {
+    "id": 127,
+    "name": "SIZE MATTERS",
+    "color": "pink",
+    "type": "character",
+    "counteredBy": [
+      "CORPORAL WOJTEK",
+      "BIG BANG",
+      "DINOSAUR",
+      "SIR SUCKS-A-LOT",
+      "OCTOPUS"
+    ]
+  },
+  {
+    "id": 128,
+    "name": "ITALIAN GUY",
+    "color": "pink",
+    "type": "character",
+    "counteredBy": [
+      "GARLIC",
+      "FLYING SANDAL",
+      "KETCHUP",
+      "HOPFENKONIG",
+      "BREAD"
+    ]
+  },
+  {
+    "id": 129,
+    "name": "CHINESE GUY",
+    "color": "pink",
+    "type": "character",
+    "counteredBy": [
+      "SIZE MATTERS",
+      "INDIAN MEN",
+      "NINJA",
+      "CHINGAM",
+      "ALIEN"
+    ]
+  },
+  {
+    "id": 130,
+    "name": "MAGICIAN",
+    "color": "pink",
+    "type": "character",
+    "counteredBy": [
+      "CURSED MIRROR",
+      "PANIC BUTTON",
+      "DOPPELGANGER",
+      "MEN IN BLACK",
+      "FOIL SINGH"
+    ]
+  },
+  {
+    "id": 131,
+    "name": "JOKER",
+    "color": "pink",
+    "type": "character",
+    "counteredBy": [
+      "CHINGAM",
+      "BANANA PEEL",
+      "DOPPELGANGER",
+      "MUTE BUTTON",
+      "MAGICIAN"
+    ]
+  },
+  {
+    "id": 132,
+    "name": "LUNCH BREAK",
+    "color": "pink",
+    "type": "character",
+    "counteredBy": [
+      "THE RECEIPT",
+      "TAX COLLECTOR",
+      "SWAIN FLU",
+      "VIDHAYAK JI",
+      "KAREN"
+    ]
+  },
+  {
+    "id": 133,
+    "name": "DOPPELGANGER",
+    "color": "pink",
+    "type": "character",
+    "counteredBy": [
+      "MEN IN BLACK",
+      "SHAPESHIFTER",
+      "ROBBER",
+      "CCTV CAMERA",
+      "CURSED MIRROR"
+    ]
+  },
+  {
+    "id": 134,
+    "name": "BANANA PEEL",
+    "color": "pink",
+    "type": "character",
+    "counteredBy": [
+      "CHEEMS",
+      "CHINGAM",
+      "FIREFIGHTER",
+      "INDIAN MEN",
+      "NINJA"
+    ]
+  },
+  {
+    "id": 135,
+    "name": "HAUNTED HOUSE",
+    "color": "pink",
+    "type": "character",
+    "counteredBy": [
+      "GARLIC",
+      "EXORCIST",
+      "MEN IN BLACK",
+      "TAX COLLECTOR",
+      "SAFETY INSPECTOR"
+    ]
+  },
+  {
+    "id": 136,
+    "name": "CORPORAL WOJTEK",
+    "color": "pink",
+    "type": "character",
+    "counteredBy": [
+      "BABUSKA",
+      "VODKA",
+      "CANNIBAL CHIEF",
+      "KNIGHT",
+      "HOPFENKONIG"
+    ]
+  },
+  {
+    "id": 137,
+    "name": "CHINGAM",
+    "color": "pink",
+    "type": "character",
+    "counteredBy": [
+      "BANANA PEEL",
+      "BLACK MONEY",
+      "INDIAN MEN",
+      "LAWYER",
+      "VIDHAYAK JI"
+    ]
+  },
+  {
+    "id": 138,
+    "name": "THE RECEIPT",
+    "color": "pink",
+    "type": "character",
+    "counteredBy": [
+      "TAX COLLECTOR",
+      "TWISS BANK",
+      "BLACK MONEY",
+      "PYROMANIAC",
+      "POLITICIAN"
+    ]
+  },
+  {
+    "id": 139,
+    "name": "SECURITY GUARD",
+    "color": "pink",
+    "type": "character",
+    "counteredBy": [
+      "HAUNTED HOUSE",
+      "YOINK GUY",
+      "DINOSAUR",
+      "NINJA",
+      "ZOMBIE"
+    ]
+  },
+  {
+    "id": 140,
+    "name": "PANIC BUTTON",
+    "color": "pink",
+    "type": "character",
+    "counteredBy": [
+      "BABUSKA",
+      "VODKA",
+      "MUTE BUTTON",
+      "HOPFENKONIG",
+      "SAFETY INSPECTOR"
+    ]
+  },
+  {
+    "id": 141,
+    "name": "Reacted to your move",
+    "color": "yellow",
+    "type": "draw2",
+    "counteredBy": []
+  },
+  {
+    "id": 142,
+    "name": "Reacted to your move",
+    "color": "blue",
+    "type": "draw2",
+    "counteredBy": []
+  },
+  {
+    "id": 143,
+    "name": "Common Hooman",
+    "color": "yellow",
+    "type": "draw2",
+    "counteredBy": []
+  },
+  {
+    "id": 144,
+    "name": "Common Hooman",
+    "color": "red",
+    "type": "draw2",
+    "counteredBy": []
+  },
+  {
+    "id": 145,
+    "name": "Double Trouble",
+    "color": "red",
+    "type": "draw2",
+    "counteredBy": []
+  },
+  {
+    "id": 146,
+    "name": "Double Trouble",
+    "color": "orange",
+    "type": "draw2",
+    "counteredBy": []
+  },
+  {
+    "id": 147,
+    "name": "Dono rakh. Chup reh",
+    "color": "orange",
+    "type": "draw2",
+    "counteredBy": []
+  },
+  {
+    "id": 148,
+    "name": "Dono rakh. Chup reh",
+    "color": "pink",
+    "type": "draw2",
+    "counteredBy": []
+  },
+  {
+    "id": 149,
+    "name": "Do patte. Pakad!",
+    "color": "pink",
+    "type": "draw2",
+    "counteredBy": []
+  },
+  {
+    "id": 150,
+    "name": "Do patte. Pakad!",
+    "color": "green",
+    "type": "draw2",
+    "counteredBy": []
+  },
+  {
+    "id": 151,
+    "name": "Keep the Change!",
+    "color": "green",
+    "type": "draw2",
+    "counteredBy": []
+  },
+  {
+    "id": 152,
+    "name": "Keep the Change!",
+    "color": "blue",
+    "type": "draw2",
+    "counteredBy": []
+  },
+  {
+    "id": 153,
+    "name": "Order! Ek turn baahar.",
+    "color": "green",
+    "type": "skip",
+    "counteredBy": []
+  },
+  {
+    "id": 154,
+    "name": "Om foo! Itna savage",
+    "color": "green",
+    "type": "skip",
+    "counteredBy": []
+  },
+  {
+    "id": 155,
+    "name": "Om foo! Itna savage",
+    "color": "yellow",
+    "type": "skip",
+    "counteredBy": []
+  },
+  {
+    "id": 156,
+    "name": "Order! Ek turn baahar.",
+    "color": "yellow",
+    "type": "skip",
+    "counteredBy": []
+  },
+  {
+    "id": 157,
+    "name": "Muhehehehe...",
+    "color": "red",
+    "type": "skip",
+    "counteredBy": []
+  },
+  {
+    "id": 158,
+    "name": "Muhehehehe...",
+    "color": "pink",
+    "type": "skip",
+    "counteredBy": []
+  },
+  {
+    "id": 159,
+    "name": "Udhar nahi jaaunga.",
+    "color": "red",
+    "type": "skip",
+    "counteredBy": []
+  },
+  {
+    "id": 160,
+    "name": "Udhar nahi jaaunga.",
+    "color": "blue",
+    "type": "skip",
+    "counteredBy": []
+  },
+  {
+    "id": 161,
+    "name": "Even baddies get saddies",
+    "color": "pink",
+    "type": "skip",
+    "counteredBy": []
+  },
+  {
+    "id": 162,
+    "name": "Even baddies get saddies",
+    "color": "blue",
+    "type": "skip",
+    "counteredBy": []
+  },
+  {
+    "id": 163,
+    "name": "Faisla palta.",
+    "color": "green",
+    "type": "reverse",
+    "counteredBy": []
+  },
+  {
+    "id": 164,
+    "name": "Bhai, rona aa gaya.",
+    "color": "green",
+    "type": "reverse",
+    "counteredBy": []
+  },
+  {
+    "id": 165,
+    "name": "Bhai, rona aa gaya.",
+    "color": "red",
+    "type": "reverse",
+    "counteredBy": []
+  },
+  {
+    "id": 166,
+    "name": "Tu pehle.",
+    "color": "red",
+    "type": "reverse",
+    "counteredBy": []
+  },
+  {
+    "id": 167,
+    "name": "Tu pehle.",
+    "color": "blue",
+    "type": "reverse",
+    "counteredBy": []
+  },
+  {
+    "id": 168,
+    "name": "Tu ulta hai.",
+    "color": "blue",
+    "type": "reverse",
+    "counteredBy": []
+  },
+  {
+    "id": 169,
+    "name": "Tu ulta hai.",
+    "color": "pink",
+    "type": "reverse",
+    "counteredBy": []
+  },
+  {
+    "id": 170,
+    "name": "Aapke baad.",
+    "color": "pink",
+    "type": "reverse",
+    "counteredBy": []
+  },
+  {
+    "id": 171,
+    "name": "Aapke baad.",
+    "color": "yellow",
+    "type": "reverse",
+    "counteredBy": []
+  },
+  {
+    "id": 172,
+    "name": "Faisla palta.",
+    "color": "yellow",
+    "type": "reverse",
+    "counteredBy": []
+  },
+  {
+    "id": 173,
+    "name": "OOPSYYY!",
+    "color": "wild",
+    "type": "wild_draw4",
+    "counteredBy": []
+  },
+  {
+    "id": 174,
+    "name": "Haan, tu. Chaar utha.",
+    "color": "wild",
+    "type": "wild_draw4",
+    "counteredBy": []
+  },
+  {
+    "id": 175,
+    "name": "Meow bolun ya khud uthaoge?",
+    "color": "wild",
+    "type": "wild_draw4",
+    "counteredBy": []
+  },
+  {
+    "id": 176,
+    "name": "Four Horsemen of Chaos!",
+    "color": "wild",
+    "type": "wild_draw4",
+    "counteredBy": []
+  },
+  {
+    "id": 177,
+    "name": "Tere liye rakhe the, jaan.",
+    "color": "wild",
+    "type": "wild_draw4",
+    "counteredBy": []
+  },
+  {
+    "id": 178,
+    "name": "Gift hai. Hila mat",
+    "color": "wild",
+    "type": "wild_draw4",
+    "counteredBy": []
+  },
+  {
+    "id": 179,
+    "name": "Color Change",
+    "color": "wild",
+    "type": "wild",
+    "counteredBy": []
+  },
+  {
+    "id": 180,
+    "name": "Color Change",
+    "color": "wild",
+    "type": "wild",
+    "counteredBy": []
+  },
+  {
+    "id": 181,
+    "name": "Color Change",
+    "color": "wild",
+    "type": "wild",
+    "counteredBy": []
+  },
+  {
+    "id": 182,
+    "name": "Color Change",
+    "color": "wild",
+    "type": "wild",
+    "counteredBy": []
+  },
+  {
+    "id": 183,
+    "name": "Color Change",
+    "color": "wild",
+    "type": "wild",
+    "counteredBy": []
+  },
+  {
+    "id": 184,
+    "name": "Color Change",
+    "color": "wild",
+    "type": "wild",
+    "counteredBy": []
+  },
+  {
+    "id": 185,
+    "name": "Dekh Mere Dole!",
+    "color": "orange",
+    "type": "skip",
+    "counteredBy": []
+  },
+  {
+    "id": 186,
+    "name": "Dekh Mere Dole!",
+    "color": "orange",
+    "type": "skip",
+    "counteredBy": []
+  },
+  {
+    "id": 187,
+    "name": "Same to you.",
+    "color": "orange",
+    "type": "reverse",
+    "counteredBy": []
+  },
+  {
+    "id": 188,
+    "name": "Same to you.",
+    "color": "orange",
+    "type": "reverse",
+    "counteredBy": []
+  }
+]

@@ -1,0 +1,836 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  BookOpen,
+  Copy,
+  Check,
+  RotateCcw,
+  RotateCw,
+  ScrollText,
+  Layers,
+  Volume2,
+  VolumeX,
+  Trophy,
+  Zap,
+  AlertTriangle,
+  ArrowUpDown,
+} from 'lucide-react';
+import {
+  getCardDef,
+  getCardImageUrl,
+  getPlayableMap,
+  getReasonLabel,
+} from '../engine/rules.js';
+import { COLOR_META, type CardColor, type ClientGameView, type PlayReason } from '../engine/types.js';
+import { CardBack, CardZoom } from './CardZoom.js';
+import { ColorPickerModal } from './ColorPickerModal.js';
+import { sound } from '../utils/sound.js';
+
+interface GameBoardProps {
+  view: ClientGameView;
+  mode: 'solo' | 'online';
+  roomCode?: string;
+  isHost: boolean;
+  onPlayCard: (cardUid: string, chosenColor?: CardColor) => void;
+  onDrawCard: () => void;
+  onPassTurn: () => void;
+  onCallZing: () => void;
+  onCatchZing: (targetPlayerId: string) => void;
+  onRematch: () => void;
+  onLeave: () => void;
+  onOpenRules: () => void;
+}
+
+const REASON_BADGE: Record<PlayReason, { bg: string; text: string }> = {
+  counter: { bg: '#22c55e', text: '#052e16' },
+  same_name: { bg: '#f9c846', text: '#1b0822' },
+  stack: { bg: '#ef4444', text: '#ffffff' },
+  wild: { bg: '#a855f7', text: '#ffffff' },
+  action: { bg: '#38bdf8', text: '#082f49' },
+  color: { bg: '#fdf6e7', text: '#1b0822' },
+};
+
+const COLOR_ORDER: Record<string, number> = {
+  orange: 0,
+  blue: 1,
+  yellow: 2,
+  red: 3,
+  green: 4,
+  pink: 5,
+  wild: 6,
+};
+
+export function GameBoard({
+  view,
+  mode,
+  roomCode,
+  isHost,
+  onPlayCard,
+  onDrawCard,
+  onPassTurn,
+  onCallZing,
+  onCatchZing,
+  onRematch,
+  onLeave,
+  onOpenRules,
+}: GameBoardProps) {
+  const [hoveredCardId, setHoveredCardId] = useState<number | null>(null);
+  const [pendingWildUid, setPendingWildUid] = useState<string | null>(null);
+  const [showLog, setShowLog] = useState(false);
+  const [sortMode, setSortMode] = useState<'none' | 'color' | 'playable'>('color');
+  const [muted, setMuted] = useState(sound.muted);
+  const [copied, setCopied] = useState(false);
+  const [callout, setCallout] = useState<{ key: number; text: string; color: string } | null>(null);
+  const lastLogIdRef = useRef<number>(0);
+
+  const meIndex = view.players.findIndex((p) => p.id === view.myId);
+  const me = view.players[meIndex] ?? view.players[0];
+  const isMyTurn = view.phase === 'playing' && view.players[view.currentPlayerIndex]?.id === view.myId;
+  const activeColorMeta = COLOR_META[view.activeColor];
+  const topDef = getCardDef(view.topCard.cardId);
+
+  const playableMap = useMemo(() => {
+    if (!isMyTurn) return new Map<string, PlayReason>();
+    return getPlayableMap(
+      view.myHand,
+      topDef,
+      view.activeColor,
+      view.pendingDraw,
+      view.pendingDrawType,
+      view.options.stacking,
+      view.drawnCardUid
+    );
+  }, [
+    isMyTurn,
+    view.myHand,
+    topDef,
+    view.activeColor,
+    view.pendingDraw,
+    view.pendingDrawType,
+    view.options.stacking,
+    view.drawnCardUid,
+  ]);
+
+  const myHandNames = useMemo(() => {
+    const s = new Set<string>();
+    for (const c of view.myHand) {
+      const d = getCardDef(c.cardId);
+      if (d.type === 'character') s.add(d.name);
+    }
+    return s;
+  }, [view.myHand]);
+
+  const sortedHand = useMemo(() => {
+    const list = [...view.myHand];
+    if (sortMode === 'color') {
+      list.sort((a, b) => {
+        const da = getCardDef(a.cardId);
+        const db = getCardDef(b.cardId);
+        const ca = COLOR_ORDER[da.color] ?? 9;
+        const cb = COLOR_ORDER[db.color] ?? 9;
+        if (ca !== cb) return ca - cb;
+        return da.name.localeCompare(db.name);
+      });
+    } else if (sortMode === 'playable') {
+      list.sort((a, b) => {
+        const pa = playableMap.has(a.uid) ? 0 : 1;
+        const pb = playableMap.has(b.uid) ? 0 : 1;
+        if (pa !== pb) return pa - pb;
+        const da = getCardDef(a.cardId);
+        const db = getCardDef(b.cardId);
+        return (COLOR_ORDER[da.color] ?? 9) - (COLOR_ORDER[db.color] ?? 9);
+      });
+    }
+    return list;
+  }, [view.myHand, sortMode, playableMap]);
+
+  // Arrange opponents clockwise starting after me
+  const opponents = useMemo(() => {
+    const ordered = [];
+    const n = view.players.length;
+    for (let i = 1; i < n; i++) {
+      ordered.push(view.players[(meIndex + i) % n]);
+    }
+    return ordered;
+  }, [view.players, meIndex]);
+
+  // Trigger sound effects & callout banner on new events
+  useEffect(() => {
+    if (view.log.length === 0) return;
+    const latest = view.log[view.log.length - 1];
+    if (latest.id === lastLogIdRef.current) return;
+    lastLogIdRef.current = latest.id;
+
+    if (latest.kind === 'counter') {
+      sound.counter();
+      setCallout({ key: latest.id, text: 'COUNTERED!', color: '#22c55e' });
+    } else if (latest.kind === 'zing') {
+      sound.zing();
+      setCallout({ key: latest.id, text: 'ZING!', color: '#f9c846' });
+    } else if (latest.kind === 'catch') {
+      sound.caught();
+      setCallout({ key: latest.id, text: 'CAUGHT! +2', color: '#ef4444' });
+    } else if (latest.kind === 'skip') {
+      sound.skip();
+      setCallout({ key: latest.id, text: 'SKIPPED!', color: '#38bdf8' });
+    } else if (latest.kind === 'reverse') {
+      sound.reverse();
+      setCallout({ key: latest.id, text: 'REVERSED!', color: '#f9c846' });
+    } else if (latest.kind === 'wild') {
+      sound.playCard();
+      setCallout({
+        key: latest.id,
+        text: `COLOR → ${view.activeColor.toUpperCase()}`,
+        color: COLOR_META[view.activeColor].hex,
+      });
+    } else if (latest.kind === 'draw') {
+      if (view.pendingDraw > 0) {
+        sound.penalty();
+        setCallout({ key: latest.id, text: `STACK +${view.pendingDraw}!`, color: '#ef4444' });
+      } else {
+        sound.draw();
+      }
+    } else if (latest.kind === 'win') {
+      sound.win();
+    } else if (latest.kind === 'play') {
+      sound.playCard();
+    }
+  }, [view.log, view.activeColor, view.pendingDraw]);
+
+  // Clear callout after animation
+  useEffect(() => {
+    if (!callout) return;
+    const t = setTimeout(() => setCallout(null), 1700);
+    return () => clearTimeout(t);
+  }, [callout]);
+
+  const handleCardClick = (uid: string, cardId: number) => {
+    if (!isMyTurn) return;
+    if (!playableMap.has(uid)) return;
+    const def = getCardDef(cardId);
+    if (def.type === 'wild' || def.type === 'wild_draw4') {
+      setPendingWildUid(uid);
+      return;
+    }
+    onPlayCard(uid);
+  };
+
+  const pendingWildCard = pendingWildUid
+    ? view.myHand.find((c) => c.uid === pendingWildUid)
+    : null;
+
+  const canCallZing =
+    view.phase === 'playing' &&
+    (view.myHand.length === 2 || view.myHand.length === 1) &&
+    !(me.zingCalled && !me.zingVulnerable);
+
+  const zingUrgent =
+    view.phase === 'playing' &&
+    (me.zingVulnerable || (isMyTurn && view.myHand.length === 2 && !me.zingCalled));
+
+  const mustDrawPenalty = isMyTurn && view.pendingDraw > 0 && playableMap.size === 0;
+  const mustDrawNormal = isMyTurn && view.pendingDraw === 0 && !view.drawnCardUid && playableMap.size === 0;
+  const canPass = isMyTurn && Boolean(view.drawnCardUid);
+
+  const handleToggleMute = () => {
+    sound.muted = !sound.muted;
+    setMuted(sound.muted);
+  };
+
+  const copyRoom = () => {
+    if (!roomCode) return;
+    navigator.clipboard?.writeText(roomCode);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  // Split opponents between left and right sides to maximize center vertical space.
+  // Draw pile lives in the top-left corner, so when there's an odd count, give the extra seat to the right.
+  const { leftOpponents, rightOpponents } = useMemo(() => {
+    const left: typeof opponents = [];
+    const right: typeof opponents = [];
+    opponents.forEach((opp, idx) => {
+      if (idx % 2 === 1) left.push(opp);
+      else right.push(opp);
+    });
+    return { leftOpponents: left, rightOpponents: right };
+  }, [opponents]);
+
+  const renderOpponentCard = (opp: (typeof opponents)[number]) => {
+    const isOppTurn =
+      view.phase === 'playing' &&
+      view.players[view.currentPlayerIndex]?.id === opp.id;
+    return (
+      <div
+        key={opp.id}
+        className={`relative flex flex-col items-center rounded-2xl px-3 py-2.5 border transition-all duration-300 w-full ${
+          isOppTurn
+            ? 'bg-[#3d1249]/95 border-[#f9c846] shadow-[0_0_24px_rgba(249,200,70,0.35)] scale-[1.03]'
+            : 'bg-[#250b2e]/80 border-white/12'
+        }`}
+      >
+        <div className="flex items-center gap-2 w-full">
+          <span className="text-2xl leading-none shrink-0">{opp.avatar}</span>
+          <div className="leading-tight min-w-0">
+            <div className="font-bold text-xs flex items-center gap-1">
+              <span className="truncate">{opp.name}</span>
+              {!opp.connected && !opp.isBot && (
+                <span className="text-[8px] px-1 py-0.5 rounded bg-red-500/30 text-red-200 shrink-0">
+                  OFF
+                </span>
+              )}
+            </div>
+            <div className="text-[11px] text-[#fdf6e7]/65 font-semibold">
+              {opp.cardCount} {opp.cardCount === 1 ? 'card' : 'cards'}
+            </div>
+          </div>
+        </div>
+
+        {/* Mini card fan visual */}
+        <div className="flex items-center justify-center mt-2 h-7">
+          {Array.from({ length: Math.min(opp.cardCount, 8) }).map((_, i, arr) => {
+            const mid = (arr.length - 1) / 2;
+            const rot = (i - mid) * 7;
+            return (
+              <div
+                key={i}
+                className="w-4 h-6 rounded-sm border border-[#fdf6e7]/90 bg-[#3c0739] shadow -ml-1.5 first:ml-0"
+                style={{ transform: `rotate(${rot}deg)` }}
+              >
+                <div className="w-full h-full flex items-center justify-center">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#f9c846]/70" />
+                </div>
+              </div>
+            );
+          })}
+          {opp.cardCount > 8 && (
+            <span className="ml-1.5 text-[10px] font-bold text-[#f9c846]">
+              +{opp.cardCount - 8}
+            </span>
+          )}
+        </div>
+
+        {/* ZING status badges */}
+        {opp.zingCalled && opp.cardCount === 1 && (
+          <span className="absolute -top-2 -right-1.5 px-2 py-0.5 rounded-full bg-[#f9c846] text-[#1b0822] text-[9px] font-extrabold shadow border border-[#1b0822]">
+            ZING!
+          </span>
+        )}
+        {opp.zingVulnerable && (
+          <button
+            onClick={() => onCatchZing(opp.id)}
+            className="mt-1.5 w-full py-1 px-2 rounded-lg bg-[#ef4444] hover:bg-[#dc2626] text-white text-[11px] font-extrabold flex items-center justify-center gap-1 shadow-lg animate-pulse cursor-pointer"
+          >
+            <AlertTriangle className="w-3 h-3" />
+            CATCH! +2
+          </button>
+        )}
+      </div>
+    );
+  };
+  const handCount = sortedHand.length;
+  const overlapClass =
+    handCount > 13
+      ? '-ml-14'
+      : handCount > 10
+        ? '-ml-11'
+        : handCount > 7
+          ? '-ml-8'
+          : '-ml-3';
+
+  const winner = view.winnerId ? view.players.find((p) => p.id === view.winnerId) : null;
+  const currentTurnPlayer = view.players[view.currentPlayerIndex];
+
+  return (
+    <div className="zing-table-bg h-screen w-screen overflow-hidden flex flex-col select-none relative">
+      {/* Top HUD Bar */}
+      <header className="h-14 shrink-0 px-4 flex items-center justify-between border-b border-white/10 bg-[#17051e]/70 backdrop-blur-md z-30">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={onLeave}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/8 hover:bg-white/15 text-xs font-bold transition cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Exit
+          </button>
+          <span className="font-display font-bold text-xl tracking-wide text-[#f9c846]">
+            ZING!
+          </span>
+          {mode === 'online' && roomCode && (
+            <button
+              onClick={copyRoom}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f9c846]/15 border border-[#f9c846]/35 text-xs font-mono font-bold text-[#f9c846] hover:bg-[#f9c846]/25 transition cursor-pointer"
+              title="Copy room code"
+            >
+              {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              {roomCode}
+            </button>
+          )}
+          <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/8 text-[11px] font-semibold text-[#fdf6e7]/80">
+            <Layers className="w-3.5 h-3.5 text-[#f9c846]" />
+            Stacking: {view.options.stacking ? 'ON' : 'OFF'}
+          </span>
+          <span className="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/8 text-[11px] font-semibold text-[#fdf6e7]/80">
+            {view.direction === 1 ? (
+              <RotateCw className="w-3.5 h-3.5 text-[#6EC299]" />
+            ) : (
+              <RotateCcw className="w-3.5 h-3.5 text-[#FFA4B3]" />
+            )}
+            {view.direction === 1 ? 'Clockwise' : 'Counter-Clockwise'}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <div
+            className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-bold"
+            style={{
+              backgroundColor: `${activeColorMeta.hex}2b`,
+              borderColor: activeColorMeta.hex,
+            }}
+          >
+            <span
+              className="w-3 h-3 rounded-full border border-white/80"
+              style={{ backgroundColor: activeColorMeta.hex }}
+            />
+            {isMyTurn ? (
+              <span className="text-[#f9c846]">YOUR TURN</span>
+            ) : (
+              <span>{currentTurnPlayer?.name}&apos;s turn</span>
+            )}
+          </div>
+          <button
+            onClick={onOpenRules}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/8 hover:bg-white/15 text-xs font-bold transition cursor-pointer"
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            Rules
+          </button>
+          <button
+            onClick={handleToggleMute}
+            className="p-2 rounded-xl bg-white/8 hover:bg-white/15 transition cursor-pointer"
+            title={muted ? 'Unmute sounds' : 'Mute sounds'}
+          >
+            {muted ? <VolumeX className="w-4 h-4 text-white/50" /> : <Volume2 className="w-4 h-4 text-[#f9c846]" />}
+          </button>
+          <button
+            onClick={() => setShowLog((v) => !v)}
+            className={`p-2 rounded-xl transition cursor-pointer ${
+              showLog ? 'bg-[#f9c846]/20 text-[#f9c846]' : 'bg-white/8 hover:bg-white/15'
+            }`}
+            title="Toggle Activity Log"
+          >
+            <ScrollText className="w-4 h-4" />
+          </button>
+        </div>
+      </header>
+
+      {/* Main Content Area */}
+      <div className="flex-1 min-h-0 flex relative">
+        {/* Table Canvas */}
+        <div className="flex-1 min-w-0 flex flex-col justify-between px-4 py-2 relative zing-felt-ring">
+          {/* Upper 3-Column Arena: [Left Corner Deck + Left Opponents] | [Giant Center Card] | [Right Opponents] */}
+          <div className="flex-1 min-h-0 flex items-stretch gap-4 relative">
+            {/* LEFT COLUMN: Draw Pile pinned to top-left corner + Left Opponents */}
+            <div className="w-[172px] shrink-0 flex flex-col justify-start gap-4 pt-1 z-20">
+              {/* Corner Draw Pile */}
+              <div className="flex flex-col items-center gap-1.5 rounded-2xl bg-[#190521]/65 border border-white/10 p-2.5">
+                <button
+                  onClick={onDrawCard}
+                  disabled={!isMyTurn || (Boolean(view.drawnCardUid) && view.pendingDraw === 0)}
+                  className={`relative transition-all duration-200 group ${
+                    isMyTurn && (!view.drawnCardUid || view.pendingDraw > 0)
+                      ? 'cursor-pointer hover:-translate-y-1 hover:scale-105'
+                      : 'opacity-80 cursor-default'
+                  }`}
+                >
+                  <div className="absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-xl bg-[#200523] border-2 border-[#fdf6e7]/35" />
+                  <div className="absolute inset-0 translate-x-0.5 translate-y-0.5 rounded-xl bg-[#2c062e] border-2 border-[#fdf6e7]/55" />
+                  <CardBack
+                    count={view.drawPileCount}
+                    className={`w-[98px] h-[134px] ${
+                      mustDrawPenalty || mustDrawNormal
+                        ? 'ring-4 ring-[#f9c846] shadow-[0_0_28px_rgba(249,200,70,0.7)]'
+                        : ''
+                    }`}
+                  />
+                  {mustDrawPenalty && (
+                    <div className="absolute inset-x-1 bottom-1.5 rounded-lg bg-[#ef4444] text-white text-[10px] font-extrabold py-0.5 px-1.5 text-center shadow-lg animate-pulse">
+                      DRAW +{view.pendingDraw}
+                    </div>
+                  )}
+                  {mustDrawNormal && (
+                    <div className="absolute inset-x-1.5 bottom-1.5 rounded-lg bg-[#f9c846] text-[#1b0822] text-[10px] font-extrabold py-0.5 px-1.5 text-center shadow-lg animate-bounce">
+                      DRAW 1
+                    </div>
+                  )}
+                </button>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#fdf6e7]/65 text-center">
+                  {view.pendingDraw > 0
+                    ? `Penalty: +${view.pendingDraw}`
+                    : view.drawnCardUid
+                      ? 'Play or Pass'
+                      : 'Draw Pile'}
+                </span>
+              </div>
+
+              {/* Left-side Opponents */}
+              {leftOpponents.length > 0 && (
+                <div className="flex-1 flex flex-col justify-center gap-3">
+                  {leftOpponents.map(renderOpponentCard)}
+                </div>
+              )}
+            </div>
+
+            {/* CENTER STAGE: Giant Discard Card + Counter Chips */}
+            <div className="flex-1 min-w-0 min-h-0 flex flex-col items-center justify-center relative py-1">
+              {/* Spinning direction halo */}
+              <div
+                className={`absolute h-[min(56vh,460px)] aspect-square rounded-full border-2 border-dashed pointer-events-none opacity-20 ${
+                  view.direction === 1 ? 'animate-spin-cw' : 'animate-spin-ccw'
+                }`}
+                style={{ borderColor: activeColorMeta.light }}
+              />
+
+              {/* Floating Action Callout */}
+              {callout && (
+                <div
+                  key={callout.key}
+                  className="animate-callout absolute top-1/2 left-1/2 z-40 pointer-events-none px-7 py-2.5 rounded-2xl border-2 border-[#fdf6e7] font-display font-bold text-3xl tracking-wider shadow-2xl"
+                  style={{
+                    backgroundColor: callout.color,
+                    color: callout.color === '#f9c846' || callout.color === '#22c55e' ? '#1b0822' : '#fdf6e7',
+                  }}
+                >
+                  {callout.text}
+                </div>
+              )}
+
+              {/* Active Color Aura + Oversized Center Card */}
+              <div
+                className="relative p-2.5 rounded-[28px] transition-all duration-300 z-10 flex items-center justify-center"
+                style={{
+                  background: `radial-gradient(circle, ${activeColorMeta.glow} 0%, transparent 74%)`,
+                }}
+              >
+                <div
+                  className="relative h-[min(52vh,440px)] min-h-[240px] aspect-[827/1127] rounded-[22px] border-[4px] p-1 bg-[#1b0822]/45 transition-colors duration-300"
+                  style={{
+                    borderColor: activeColorMeta.hex,
+                    boxShadow: `0 0 48px ${activeColorMeta.glow}, 0 20px 44px rgba(0,0,0,0.55)`,
+                  }}
+                >
+                  {view.recentDiscard.map((inst, idx) => {
+                    const isTop = idx === view.recentDiscard.length - 1;
+                    const rot = isTop ? 0 : ((inst.cardId * 17) % 15) - 7;
+                    return (
+                      <img
+                        key={inst.uid}
+                        src={getCardImageUrl(inst.cardId, 'md')}
+                        alt={getCardDef(inst.cardId).name}
+                        className="absolute inset-0 w-full h-full object-cover rounded-[18px] shadow-2xl border border-[#fdf6e7]/35 transition-transform duration-200"
+                        style={{
+                          transform: `rotate(${rot}deg) ${isTop ? 'scale(1)' : 'scale(0.95)'}`,
+                          opacity: isTop ? 1 : 0.4,
+                          zIndex: idx,
+                        }}
+                        draggable={false}
+                      />
+                    );
+                  })}
+                </div>
+
+                {/* Active Suit Color Pill anchored neatly on bottom-right corner of the frame */}
+                <div
+                  className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border-2 border-[#1b0822] shadow-xl whitespace-nowrap"
+                  style={{ backgroundColor: activeColorMeta.hex, color: '#1b0822' }}
+                >
+                  <span className="bg-[#fdf6e7]/95 px-2 py-0.5 rounded-full">
+                    {activeColorMeta.label.toUpperCase()}
+                  </span>
+                </div>
+              </div>
+
+              {/* Super-helpful Counter Strip right under the discard pile */}
+              {topDef.type === 'character' && topDef.counteredBy.length > 0 && (
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5 px-3 py-1 rounded-2xl bg-[#1a0621]/85 border border-white/12 max-w-2xl z-10">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#fdf6e7]/55 mr-1">
+                    Counter {topDef.name}:
+                  </span>
+                  {topDef.counteredBy.map((cName) => {
+                    const owned = myHandNames.has(cName);
+                    return (
+                      <span
+                        key={cName}
+                        className={`text-[11px] font-bold px-2 py-0.5 rounded-lg border transition ${
+                          owned
+                            ? 'bg-[#22c55e]/25 border-[#4ade80] text-[#dcfce7] shadow-[0_0_10px_rgba(34,197,94,0.35)]'
+                            : 'bg-white/6 border-white/10 text-[#fdf6e7]/75'
+                        }`}
+                      >
+                        {owned ? '✓ ' : ''}
+                        {cName}
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Pending Stack Banner */}
+              {view.pendingDraw > 0 && (
+                <div className="mt-2 px-4 py-1 rounded-full bg-[#ef4444]/95 border border-[#fecaca] text-white text-xs font-extrabold shadow-lg z-10 animate-pulse">
+                  {view.options.stacking
+                    ? `Active Stack: +${view.pendingDraw} — Play a ${
+                        view.pendingDrawType === 'draw2' ? '+2 or +4' : '+4'
+                      } or Draw ${view.pendingDraw}!`
+                    : `Penalty: +${view.pendingDraw}`}
+                </div>
+              )}
+            </div>
+
+            {/* RIGHT COLUMN: Right-side Opponents */}
+            <div className="w-[172px] shrink-0 flex flex-col justify-center gap-3 z-20">
+              {rightOpponents.map(renderOpponentCard)}
+            </div>
+
+            {/* Floating Hover Card Zoom Inspector (for hand cards) */}
+            {hoveredCardId !== null && (
+              <div className="hidden lg:block fixed left-5 bottom-[232px] z-40 animate-pop-in">
+                <CardZoom cardId={hoveredCardId} label="Hand Card" />
+              </div>
+            )}
+          </div>
+
+          {/* Bottom Player Hand & Controls */}
+          <div className="shrink-0 pt-1 pb-0.5 flex flex-col items-center gap-1 z-20">
+            {/* Action strip above hand */}
+            <div className="w-full max-w-5xl flex items-center justify-between px-2">
+              <div className="flex items-center gap-2">
+                <span className="text-xl">{me.avatar}</span>
+                <div>
+                  <div className="font-bold text-sm flex items-center gap-2">
+                    <span>{me.name} (You)</span>
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-[#fdf6e7]/80">
+                      {view.myHand.length} cards
+                    </span>
+                    {me.zingCalled && view.myHand.length === 1 && (
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#f9c846] text-[#1b0822] font-extrabold">
+                        ZING! SAFE
+                      </span>
+                    )}
+                    {me.zingVulnerable && (
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#ef4444] text-white font-extrabold animate-pulse">
+                        PRESS ZING!
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-[11px] text-[#fdf6e7]/55">
+                    {isMyTurn
+                      ? playableMap.size > 0
+                        ? `${playableMap.size} playable card${playableMap.size > 1 ? 's' : ''} highlighted`
+                        : view.pendingDraw > 0
+                          ? `Click the Draw Pile to draw +${view.pendingDraw}`
+                          : 'No match — click the Draw Pile to draw 1'
+                      : `Waiting for ${currentTurnPlayer?.name}...`}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() =>
+                    setSortMode((m) =>
+                      m === 'color' ? 'playable' : m === 'playable' ? 'none' : 'color'
+                    )
+                  }
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/18 text-xs font-bold transition cursor-pointer"
+                  title="Cycle hand sort mode"
+                >
+                  <ArrowUpDown className="w-3.5 h-3.5" />
+                  Sort: {sortMode === 'color' ? 'Color' : sortMode === 'playable' ? 'Playable' : 'Deal'}
+                </button>
+
+                {canPass && (
+                  <button
+                    onClick={onPassTurn}
+                    className="px-4 py-2 rounded-xl bg-[#3682AD] hover:bg-[#4696c4] text-white text-sm font-extrabold shadow-lg transition cursor-pointer"
+                  >
+                    Keep &amp; Pass
+                  </button>
+                )}
+
+                <button
+                  onClick={onCallZing}
+                  disabled={!canCallZing}
+                  className={`flex items-center gap-1.5 px-5 py-2 rounded-2xl font-display font-bold text-lg tracking-wider border-2 transition-all ${
+                    zingUrgent
+                      ? 'bg-[#f9c846] border-[#fdf6e7] text-[#1b0822] animate-zing-pulse cursor-pointer'
+                      : canCallZing
+                        ? 'bg-gradient-to-r from-[#f9c846] to-[#f2631f] border-[#fdf6e7] text-[#1b0822] shadow-lg hover:scale-105 cursor-pointer'
+                        : 'bg-white/8 border-white/15 text-white/35 cursor-not-allowed'
+                  }`}
+                  title="Press ZING! before playing down to your last card"
+                >
+                  <Zap className="w-4 h-4 fill-current" />
+                  ZING!
+                </button>
+              </div>
+            </div>
+
+            {/* Hand Cards Fan */}
+            <div className="w-full overflow-x-auto pb-1.5 pt-4 flex justify-center">
+              <div className="flex items-end px-8 min-h-[168px]">
+                {sortedHand.map((inst) => {
+                  const def = getCardDef(inst.cardId);
+                  const reason = playableMap.get(inst.uid);
+                  const isPlayable = Boolean(reason);
+                  const isDrawn = view.drawnCardUid === inst.uid;
+                  const badge = reason ? REASON_BADGE[reason] : null;
+                  return (
+                    <button
+                      key={inst.uid}
+                      onClick={() => handleCardClick(inst.uid, inst.cardId)}
+                      onMouseEnter={() => setHoveredCardId(inst.cardId)}
+                      onMouseLeave={() => setHoveredCardId(null)}
+                      disabled={!isPlayable}
+                      className={`relative shrink-0 first:ml-0 ${overlapClass} rounded-xl transition-all duration-150 focus:outline-none ${
+                        isPlayable
+                          ? 'cursor-pointer hover:-translate-y-7 hover:scale-105 hover:z-30 -translate-y-3 z-10'
+                          : 'cursor-default opacity-55 hover:opacity-95 hover:-translate-y-3 hover:z-20'
+                      } ${isDrawn ? 'ring-4 ring-[#6BB8E4]' : ''}`}
+                    >
+                      {isPlayable && badge && (
+                        <span
+                          className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-full text-[9px] font-extrabold tracking-wide shadow-md border border-black/25 z-20"
+                          style={{ backgroundColor: badge.bg, color: badge.text }}
+                        >
+                          {getReasonLabel(reason!)}
+                        </span>
+                      )}
+                      <img
+                        src={getCardImageUrl(inst.cardId, 'sm')}
+                        alt={def.name}
+                        className={`w-[108px] h-[147px] object-cover rounded-xl shadow-xl border-2 block ${
+                          isPlayable
+                            ? 'border-[#f9c846] shadow-[0_0_18px_rgba(249,200,70,0.45)]'
+                            : 'border-[#fdf6e7]/35'
+                        }`}
+                        draggable={false}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Activity Log Sidebar */}
+        {showLog && (
+          <aside className="hidden md:flex w-64 shrink-0 border-l border-white/10 bg-[#17051e]/65 backdrop-blur-md flex-col">
+            <div className="px-4 py-3 border-b border-white/10 text-xs font-extrabold uppercase tracking-widest text-[#f9c846] flex items-center justify-between">
+              <span>Live Feed</span>
+              <span className="text-[10px] text-white/45 font-semibold">
+                Turn {view.turnNumber}
+              </span>
+            </div>
+            <div className="flex-1 overflow-y-auto p-3 space-y-2">
+              {[...view.log].reverse().map((entry) => (
+                <div
+                  key={entry.id}
+                  className={`text-xs rounded-xl px-2.5 py-2 border leading-snug ${
+                    entry.kind === 'counter'
+                      ? 'bg-[#22c55e]/15 border-[#4ade80]/35 text-[#dcfce7]'
+                      : entry.kind === 'zing'
+                        ? 'bg-[#f9c846]/15 border-[#f9c846]/40 text-[#fef3c7]'
+                        : entry.kind === 'catch'
+                          ? 'bg-[#ef4444]/15 border-[#f87171]/40 text-[#fee2e2]'
+                          : entry.kind === 'win'
+                            ? 'bg-[#f9c846]/25 border-[#f9c846] text-[#fef9c3] font-bold'
+                            : 'bg-white/5 border-white/8 text-[#fdf6e7]/85'
+                  }`}
+                >
+                  <span className="font-bold text-white">{entry.actorName}</span>{' '}
+                  {entry.text}
+                </div>
+              ))}
+            </div>
+          </aside>
+        )}
+      </div>
+
+      {/* Wild 6-Color Picker Modal */}
+      {pendingWildCard && (
+        <ColorPickerModal
+          cardId={pendingWildCard.cardId}
+          onPick={(color) => {
+            onPlayCard(pendingWildCard.uid, color);
+            setPendingWildUid(null);
+          }}
+          onCancel={() => setPendingWildUid(null)}
+        />
+      )}
+
+      {/* Victory Overlay */}
+      {view.phase === 'finished' && winner && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+          <div className="animate-pop-in w-full max-w-md rounded-3xl border-2 border-[#f9c846] bg-[#2a0c34] p-7 text-center shadow-2xl">
+            <div className="w-16 h-16 mx-auto mb-3 rounded-2xl bg-[#f9c846]/20 border border-[#f9c846]/60 flex items-center justify-center">
+              <Trophy className="w-9 h-9 text-[#f9c846]" />
+            </div>
+            <div className="text-4xl mb-1">{winner.avatar}</div>
+            <h2 className="font-display text-3xl font-bold text-[#f9c846]">
+              {winner.id === view.myId ? 'YOU WIN!' : `${winner.name} Wins!`}
+            </h2>
+            <p className="text-sm text-[#fdf6e7]/70 mt-1 mb-5">
+              Finished in {view.turnNumber} turns
+            </p>
+
+            <div className="space-y-1.5 mb-6 text-left">
+              {[...view.players]
+                .sort((a, b) => a.cardCount - b.cardCount)
+                .map((p, i) => (
+                  <div
+                    key={p.id}
+                    className={`flex items-center justify-between px-3 py-2 rounded-xl border text-sm ${
+                      i === 0
+                        ? 'bg-[#f9c846]/15 border-[#f9c846]/50 font-bold'
+                        : 'bg-white/5 border-white/10'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <span>{p.avatar}</span>
+                      <span>{p.name}</span>
+                    </span>
+                    <span className="text-xs font-bold text-[#fdf6e7]/75">
+                      {p.cardCount === 0 ? '🏆 Empty Hand' : `${p.cardCount} left`}
+                    </span>
+                  </div>
+                ))}
+            </div>
+
+            <div className="flex gap-3">
+              {isHost ? (
+                <button
+                  onClick={onRematch}
+                  className="flex-1 py-3 rounded-2xl bg-gradient-to-r from-[#f9c846] to-[#f2631f] text-[#1b0822] font-display font-bold text-lg shadow-lg hover:scale-[1.02] transition cursor-pointer"
+                >
+                  Play Again
+                </button>
+              ) : (
+                <div className="flex-1 py-3 rounded-2xl bg-white/10 text-sm font-semibold text-[#fdf6e7]/75">
+                  Waiting for host...
+                </div>
+              )}
+              <button
+                onClick={onLeave}
+                className="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-sm font-bold transition cursor-pointer"
+              >
+                Home
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
