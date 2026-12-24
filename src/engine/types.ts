@@ -2,7 +2,12 @@ export type CardColor = 'orange' | 'blue' | 'yellow' | 'red' | 'green' | 'pink';
 export type CardSuit = CardColor | 'wild';
 export type CardType = 'character' | 'draw2' | 'skip' | 'reverse' | 'wild' | 'wild_draw4';
 
-export const ALL_COLORS: CardColor[] = ['orange', 'blue', 'yellow', 'red', 'green', 'pink'];
+// Temporarily disabled suits — clear this array (e.g. `[]`) to restore all 6 colors.
+export const DISABLED_COLORS: CardColor[] = ['orange', 'red'];
+
+export const ALL_COLORS: CardColor[] = (
+  ['orange', 'blue', 'yellow', 'red', 'green', 'pink'] as CardColor[]
+).filter((c) => !DISABLED_COLORS.includes(c));
 
 export const COLOR_META: Record<CardColor, { label: string; hex: string; light: string; glow: string }> = {
   orange: { label: 'Orange', hex: '#F2631F', light: '#FF9A62', glow: 'rgba(242,99,31,0.55)' },

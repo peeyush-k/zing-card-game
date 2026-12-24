@@ -26,12 +26,12 @@ export function ColorPickerModal({ cardId, onPick, onCancel }: ColorPickerModalP
             <p className="text-xs sm:text-sm text-[#fdf6e7]/70">
               {def.type === 'wild_draw4'
                 ? 'Next player draws +4 (or stacks) & play continues in:'
-                : 'Pick which of the 6 suits is active next:'}
+                : `Pick which of the ${ALL_COLORS.length} suits is active next:`}
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div className={`grid gap-2 sm:gap-3 ${ALL_COLORS.length === 4 ? 'grid-cols-2' : 'grid-cols-3'}`}>
           {ALL_COLORS.map((color) => {
             const meta = COLOR_META[color];
             return (

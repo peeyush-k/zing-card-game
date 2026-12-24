@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {
+  buildFreshDeck,
   callZing,
   catchZing,
   createGame,
@@ -8,8 +9,8 @@ import {
   passTurn,
   playCard,
 } from '../engine.js';
-import { CARD_DEFS, getCardDef, getPlayReason } from '../rules.js';
-import type { GameState } from '../types.js';
+import { ACTIVE_CARD_DEFS, CARD_DEFS, getCardDef, getPlayReason } from '../rules.js';
+import { ALL_COLORS, DISABLED_COLORS, type GameState } from '../types.js';
 
 function test(name: string, fn: () => void): void {
   fn();
@@ -236,6 +237,20 @@ test('Play Until Last continues until 2nd-last player empties hand', () => {
   assert.equal(r.state.phase, 'finished');
   assert.equal(r.state.winnerId, 'p1');
   assert.deepEqual(r.state.finishedOrder, ['p1', 'p2']);
+});
+
+test('Active deck excludes temporarily disabled colors (orange & red)', () => {
+  const deck = buildFreshDeck();
+  assert.equal(deck.length, ACTIVE_CARD_DEFS.length);
+  assert.equal(ACTIVE_CARD_DEFS.length, 129);
+  for (const inst of deck) {
+    const def = getCardDef(inst.cardId);
+    assert.ok(
+      def.color === 'wild' || !DISABLED_COLORS.includes(def.color),
+      `Unexpected disabled-color card #${def.id} (${def.color}) in active deck`
+    );
+  }
+  assert.deepEqual(ALL_COLORS, ['blue', 'yellow', 'green', 'pink']);
 });
 
 console.log('All engine tests passed!');

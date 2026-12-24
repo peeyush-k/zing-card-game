@@ -226,7 +226,7 @@ export function HomeScreen({
               className="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white/8 hover:bg-white/15 text-xs font-bold transition cursor-pointer"
             >
               <BookOpen className="w-4 h-4 text-[#f9c846]" />
-              View Rules &amp; All 188 Cards
+              View Rules &amp; Deck
             </button>
           </div>
         </div>

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { X, Search } from 'lucide-react';
-import { CARD_DEFS, getCardImageUrl } from '../engine/rules.js';
+import { ACTIVE_CARD_DEFS, getCardImageUrl } from '../engine/rules.js';
 import { ALL_COLORS, COLOR_META, type CardSuit } from '../engine/types.js';
 
 interface RulesDeckModalProps {
@@ -14,7 +14,7 @@ export function RulesDeckModal({ onClose }: RulesDeckModalProps) {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return CARD_DEFS.filter((c) => {
+    return ACTIVE_CARD_DEFS.filter((c) => {
       if (filterColor !== 'all' && c.color !== filterColor) return false;
       if (!q) return true;
       return (
@@ -46,7 +46,7 @@ export function RulesDeckModal({ onClose }: RulesDeckModalProps) {
                   tab === 'deck' ? 'bg-[#f9c846] text-[#1b0822]' : 'text-[#fdf6e7]/75 hover:text-white'
                 }`}
               >
-                Deck ({CARD_DEFS.length})
+                Deck ({ACTIVE_CARD_DEFS.length})
               </button>
             </div>
           </div>
@@ -67,7 +67,7 @@ export function RulesDeckModal({ onClose }: RulesDeckModalProps) {
                 </h3>
                 <ul className="space-y-2 list-disc list-inside">
                   <li>
-                    <strong>Color Match:</strong> Play any card matching the active suit color (6 colors: Orange, Blue, Yellow, Red, Green, Pink).
+                    <strong>Color Match:</strong> Play any card matching the active suit color ({ALL_COLORS.map((c) => COLOR_META[c].label).join(', ')}).
                   </li>
                   <li>
                     <strong>Counter Match:</strong> Play any card listed in the top card&apos;s{' '}
@@ -110,9 +110,9 @@ export function RulesDeckModal({ onClose }: RulesDeckModalProps) {
 
               <div className="md:col-span-2 rounded-2xl bg-white/5 border border-white/10 p-4">
                 <h3 className="font-display text-lg font-bold text-[#f9c846] mb-3">
-                  The 6 Suit Colors
+                  The {ALL_COLORS.length} Active Suit Colors
                 </h3>
-                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+                <div className={`grid gap-2.5 ${ALL_COLORS.length === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3 sm:grid-cols-6'}`}>
                   {ALL_COLORS.map((col) => (
                     <div
                       key={col}
@@ -125,7 +125,7 @@ export function RulesDeckModal({ onClose }: RulesDeckModalProps) {
                       />
                       <span className="font-bold text-xs">{COLOR_META[col].label}</span>
                       <span className="text-[11px] text-[#fdf6e7]/65">
-                        {CARD_DEFS.filter((c) => c.color === col).length} cards
+                        {ACTIVE_CARD_DEFS.filter((c) => c.color === col).length} cards
                       </span>
                     </div>
                   ))}

@@ -1,5 +1,5 @@
 import {
-  CARD_DEFS,
+  ACTIVE_CARD_DEFS,
   getCardDef,
   getNextPlayerIndex,
   getPlayReason,
@@ -47,7 +47,7 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 export function buildFreshDeck(): CardInstance[] {
-  const deck = CARD_DEFS.map((def, idx) => ({
+  const deck = ACTIVE_CARD_DEFS.map((def, idx) => ({
     uid: `c_${def.id}_${idx}`,
     cardId: def.id,
   }));

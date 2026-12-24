@@ -1,7 +1,19 @@
 import cardsJson from '../data/cards.json' with { type: 'json' };
-import type { CardColor, CardDef, CardInstance, GameState, PlayReason } from './types.js';
+import {
+  DISABLED_COLORS,
+  type CardColor,
+  type CardDef,
+  type CardInstance,
+  type GameState,
+  type PlayReason,
+} from './types.js';
 
 export const CARD_DEFS: CardDef[] = cardsJson as CardDef[];
+
+/** Active playable deck (excludes temporarily disabled suits in DISABLED_COLORS). */
+export const ACTIVE_CARD_DEFS: CardDef[] = CARD_DEFS.filter(
+  (c) => c.color === 'wild' || !DISABLED_COLORS.includes(c.color)
+);
 
 export const CARD_BY_ID: ReadonlyMap<number, CardDef> = new Map(
   CARD_DEFS.map((c) => [c.id, c])
