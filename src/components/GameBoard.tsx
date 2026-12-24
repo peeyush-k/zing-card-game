@@ -594,9 +594,23 @@ export function GameBoard({
     }
   }, [view.topCard.uid, view.topCard.cardId, view.players, view.lastPlay, view.myId]);
 
+  // Clear hover preview if the hovered card is played/removed, hand is empty, or game finishes
+  useEffect(() => {
+    if (hoveredCardId === null) return;
+    if (
+      view.phase === 'finished' ||
+      myRank > 0 ||
+      !view.myHand.some((c) => c.cardId === hoveredCardId)
+    ) {
+      setHoveredCardId(null);
+    }
+  }, [hoveredCardId, view.phase, myRank, view.myHand]);
+
   const handleCardClick = (uid: string, cardId: number, el?: HTMLElement | null) => {
     if (!isMyTurn) return;
     if (!playableMap.has(uid)) return;
+    // Played card unmounts immediately so onMouseLeave never fires — clear hover preview now
+    setHoveredCardId(null);
     if (el) {
       const r = el.getBoundingClientRect();
       lastClickedCardRef.current = { x: r.left, y: r.top, w: r.width, h: r.height };
@@ -1562,7 +1576,7 @@ export function GameBoard({
             </div>
 
             {/* Floating Hover Card Zoom Inspector (for hand cards) */}
-            {hoveredCardId !== null && (
+            {hoveredCardId !== null && myRank === 0 && view.phase === 'playing' && (
               <div className="hidden lg:block fixed left-5 bottom-[232px] z-40 animate-pop-in">
                 <CardZoom cardId={hoveredCardId} label="Hand Card" />
               </div>
